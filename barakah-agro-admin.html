@@ -46,6 +46,7 @@
       <button class="side-link" data-page="page-orders"><span class="ico">🧾</span>Orders</button>
       <button class="side-link" data-page="page-messages"><span class="ico">💬</span>Customer Messages <span class="message-count" id="messageUnreadCount" hidden>0</span></button>
       <button class="side-link" data-page="page-coupons"><span class="ico">🎟️</span>Coupons &amp; Payments</button>
+      <button class="side-link" data-page="page-content"><span class="ico">✏️</span>Website Content</button>
       <button class="side-link" data-page="page-gallery"><span class="ico">🖼️</span>Gallery</button>
       <div class="side-label">Account</div>
       <button class="side-link" id="logoutBtn"><span class="ico">🚪</span>Log out</button>
@@ -170,6 +171,17 @@
         </div>
       </section>
 
+      <!-- ============ PAGE: WEBSITE CONTENT ============ -->
+      <section class="page" id="page-content" aria-label="Website content editor">
+        <div class="page-head">
+          <div><h1>Website Content</h1><p>Edit the storefront wording, farm details and logo without changing its design</p></div>
+        </div>
+        <form id="websiteContentForm">
+          <div id="websiteContentEditor"></div>
+          <div class="content-save-row"><button class="btn btn-gold" type="submit">Save website content</button></div>
+        </form>
+      </section>
+
       <!-- ============ PAGE: GALLERY ============ -->
       <section class="page" id="page-gallery" aria-label="Gallery manager">
         <div class="page-head">
@@ -250,6 +262,7 @@
     <div class="modal-head"><h3 id="galleryModalTitle">Add photo</h3><button class="icon-btn" data-close-modal aria-label="Close">✕</button></div>
     <form id="galleryForm">
       <div class="modal-body">
+        <input type="hidden" id="gId">
         <div class="form-grid">
           <div class="field full"><label for="gUrl">Image URL</label><input id="gUrl" type="url" placeholder="https://…"></div>
           <div class="or-divider" role="separator"><span>or</span></div>
@@ -261,10 +274,11 @@
               <button type="button" class="icon-btn" id="gFileClear" aria-label="Remove selected photos">✕</button>
             </div>
           </div>
-          <div class="field full"><label for="gCaption">Caption <span class="muted-regular">(optional for uploads — filename is used)</span></label><input id="gCaption" placeholder="e.g. দুগ্ধ খামারের সকাল"></div>
+          <div class="field"><label for="gCaptionBn">Caption in Bangla</label><input id="gCaptionBn" maxlength="160" placeholder="দুগ্ধ খামারের সকাল"></div>
+          <div class="field"><label for="gCaptionEn">Caption in English</label><input id="gCaptionEn" maxlength="160" placeholder="Morning at the dairy"></div>
         </div>
       </div>
-      <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close-modal>Cancel</button><button type="submit" class="btn btn-gold">Add photo</button></div>
+      <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close-modal>Cancel</button><button type="submit" class="btn btn-gold" id="gallerySaveBtn">Add photo</button></div>
     </form>
   </div>
 </div>
@@ -279,10 +293,7 @@
   <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">&#8249;</button>
   <figure class="lb-stage">
     <img id="lbImg" alt="">
-    <figcaption class="lb-cap">
-      <span id="lbCaption"></span>
-      <input id="lbCaptionInput" class="lb-cap-input" type="text" maxlength="160" aria-label="Photo caption" hidden>
-    </figcaption>
+    <figcaption class="lb-cap"><span id="lbCaption"></span></figcaption>
   </figure>
   <button class="lb-nav lb-next" id="lbNext" aria-label="Next photo">&#8250;</button>
 </div>

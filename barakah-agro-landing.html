@@ -23,9 +23,12 @@
 <!-- Top contact strip -->
 <div class="topbar">
   <div class="container">
-    <a href="tel:+8801631471516">📞 <span data-en="+88 01631471516" data-bn="+88 01631471516">+88 01631471516</span></a>
-    <span class="hide-sm">📍 <span data-en="Somoniya Para, Haluaghat, Mymensingh" data-bn="সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ">সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ</span></span>
-    <a href="https://wa.me/8801631471516" class="hide-sm">💬 <span data-en="WhatsApp order" data-bn="হোয়াটসঅ্যাপে অর্ডার করুন">হোয়াটসঅ্যাপে অর্ডার করুন</span></a>
+    <a id="topbarPhoneLink" href="tel:+8801631471516">📞 <span id="topbarPhone">+88 01631471516</span></a>
+    <span class="hide-sm">📍 <span id="topbarAddress">সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ</span></span>
+    <a id="topbarWhatsAppLink" href="https://wa.me/8801631471516" class="topbar-whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Order through WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 2.1.55 4.14 1.6 5.95L2.05 22l4.29-1.12a9.87 9.87 0 0 0 5.7 1.8h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-2.47.65.66-2.4-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23a8.2 8.2 0 0 1 5.82 2.42 8.2 8.2 0 0 1 2.4 5.82c0 4.54-3.7 8.23-8.2 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.4-.13-.57.12-.17.25-.65.8-.8.97-.15.17-.3.19-.55.06a6.6 6.6 0 0 1-1.94-1.2 7.3 7.3 0 0 1-1.34-1.67c-.14-.25 0-.38.11-.51.11-.11.25-.3.37-.44.12-.15.16-.25.25-.42.08-.17.04-.32-.02-.44-.06-.12-.55-1.35-.76-1.85-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.87-.88 2.12 0 1.25.9 2.46 1.03 2.63.12.17 1.76 2.7 4.28 3.78.6.26 1.06.41 1.43.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.2-.58.2-1.07.14-1.18-.06-.1-.23-.16-.48-.28z"/></svg>
+      <span data-en="WhatsApp order" data-bn="হোয়াটসঅ্যাপে অর্ডার করুন">হোয়াটসঅ্যাপে অর্ডার করুন</span>
+    </a>
   </div>
 </div>
 
@@ -33,8 +36,8 @@
 <header class="nav">
   <div class="container">
     <a class="brand" href="#home" aria-label="Barakah Agro and Livestock Farm">
-      <img class="brand-mark" src="barakah-logo-profile-circle.png" alt="Barakah Agro and Livestock Farm logo" width="56" height="56" />
-      <span class="brand-name">বারাকাহ এগ্রো <span class="latin">&</span> লাইভস্টক ফার্ম<small>BARAKAH AGRO &amp; LIVESTOCK FARM</small></span>
+      <img class="brand-mark" id="brandLogo" src="barakah-logo-profile-circle.png" alt="Barakah Agro and Livestock Farm logo" width="56" height="56" />
+      <span class="brand-name"><span id="brandNameBn">বারাকাহ এগ্রো &amp; লাইভস্টক ফার্ম</span><small id="brandNameEn">BARAKAH AGRO &amp; LIVESTOCK FARM</small></span>
     </a>
     <nav aria-label="Main navigation">
       <ul class="nav-links">
@@ -46,6 +49,16 @@
       </ul>
     </nav>
     <div class="nav-actions">
+      <div class="nav-search" id="navSearch">
+        <button class="nav-search-toggle" id="productSearchToggle" type="button" aria-label="Search products / পণ্য খুঁজুন" aria-expanded="false" aria-controls="productSearchPanel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        </button>
+        <div class="nav-search-panel" id="productSearchPanel" hidden>
+          <label for="productSearchInput" data-en="Search by product or category" data-bn="পণ্য বা ক্যাটাগরি দিয়ে খুঁজুন">পণ্য বা ক্যাটাগরি দিয়ে খুঁজুন</label>
+          <input id="productSearchInput" type="search" autocomplete="off" data-en-ph="Type a product or category…" data-bn-ph="পণ্য বা ক্যাটাগরির নাম লিখুন…" placeholder="পণ্য বা ক্যাটাগরির নাম লিখুন…" aria-controls="productSearchSuggestions">
+          <div class="product-search-suggestions" id="productSearchSuggestions" role="listbox" aria-label="Product suggestions" hidden></div>
+        </div>
+      </div>
       <div class="notification-control">
         <button class="notification-btn" id="orderNotificationsBtn" type="button" aria-label="Order notifications" aria-haspopup="true" aria-expanded="false" aria-controls="orderNotificationPanel">
           <span aria-hidden="true">🔔</span><span class="notification-badge" id="orderNotificationBadge" hidden>0</span>
@@ -88,13 +101,13 @@
   <div class="container">
     <div>
       <span class="hero-kicker">🌱 <span data-en="100% farm-fresh, no middlemen" data-bn="১০০% খামারের তাজা পণ্য, মধ্যস্বত্বভোগী নেই">১০০% খামারের তাজা পণ্য, মধ্যস্বত্বভোগী নেই</span></span>
-      <h1 data-en="From our fields to your family table." data-bn="আমাদের <span class='accent'>খামার</span> থেকে, সরাসরি আপনার ঘরের টেবিলে।">আমাদের <span class="accent">খামার</span> থেকে, সরাসরি আপনার ঘরের টেবিলে।</h1>
-      <p class="lead" data-en="Barakah Agro &amp; Livestock Farm brings you pure cow's milk, organic vegetables, country chicken, farm eggs and healthy cattle — raised with care, delivered with honesty." data-bn="বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম থেকে পাচ্ছেন খাঁটি গরুর দুধ, অর্গানিক শাকসবজি, দেশি মুরগি, খামারের ডিম ও সুস্থ-সবল গরু — যত্নে বড় করা, সততায় সরবরাহ করা।">বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম থেকে পাচ্ছেন খাঁটি গরুর দুধ, অর্গানিক শাকসবজি, দেশি মুরগি, খামারের ডিম ও সুস্থ-সবল গরু — যত্নে বড় করা, সততায় সরবরাহ করা।</p>
+      <h1 id="heroTitle" data-en="From our fields to your family table." data-bn="আমাদের খামার থেকে, সরাসরি আপনার ঘরের টেবিলে।">আমাদের <span class="accent">খামার</span> থেকে, সরাসরি আপনার ঘরের টেবিলে।</h1>
+      <p class="lead" id="heroDescription" data-en="Barakah Agro &amp; Livestock Farm brings you pure cow's milk, organic vegetables, country chicken, farm eggs and healthy cattle — raised with care, delivered with honesty." data-bn="বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম থেকে পাচ্ছেন খাঁটি গরুর দুধ, অর্গানিক শাকসবজি, দেশি মুরগি, খামারের ডিম ও সুস্থ-সবল গরু — যত্নে বড় করা, সততায় সরবরাহ করা।">বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম থেকে পাচ্ছেন খাঁটি গরুর দুধ, অর্গানিক শাকসবজি, দেশি মুরগি, খামারের ডিম ও সুস্থ-সবল গরু — যত্নে বড় করা, সততায় সরবরাহ করা।</p>
       <div class="cta-row">
-        <a class="btn btn-gold" href="tel:+8801631471516">📞 <span data-en="Call to order" data-bn="অর্ডার করতে কল করুন">অর্ডার করতে কল করুন</span></a>
-        <a class="btn btn-ghost" href="https://wa.me/8801631471516">💬 <span data-en="Message on WhatsApp" data-bn="হোয়াটসঅ্যাপে মেসেজ করুন">হোয়াটসঅ্যাপে মেসেজ করুন</span></a>
+        <a class="btn btn-gold" id="heroCallLink" href="tel:+8801631471516">📞 <span id="heroCallLabel" data-en="Call to order" data-bn="অর্ডার করতে কল করুন">অর্ডার করতে কল করুন</span></a>
+        <a class="btn btn-ghost" id="heroWhatsAppLink" href="https://wa.me/8801631471516">💬 <span id="heroWhatsAppLabel" data-en="Message on WhatsApp" data-bn="হোয়াটসঅ্যাপে মেসেজ করুন">হোয়াটসঅ্যাপে মেসেজ করুন</span></a>
       </div>
-      <div class="hero-stats">
+      <div class="hero-stats" id="heroStats">
         <div class="hstat"><b>১২+</b><span data-en="Years of farming" data-bn="বছরের কৃষি অভিজ্ঞতা">বছরের কৃষি অভিজ্ঞতা</span></div>
         <div class="hstat"><b>৮৫০+</b><span data-en="Happy families served" data-bn="সন্তুষ্ট পরিবার">সন্তুষ্ট পরিবার</span></div>
         <div class="hstat"><b>১২০+</b><span data-en="Cattle &amp; poultry" data-bn="গবাদি পশু ও হাঁস-মুরগি">গবাদি পশু ও হাঁস-মুরগি</span></div>
@@ -141,9 +154,10 @@
 <section class="products" id="products">
   <div class="container">
     <div class="section-head">
-      <h2 data-en="Fresh from the farm" data-bn="খামার থেকে তাজা">খামার থেকে তাজা</h2>
-      <p data-en="Every product is produced on our own farm and delivered fresh. Prices shown are placeholders — call for today's rate." data-bn="প্রতিটি পণ্য আমাদের নিজস্ব খামারে উৎপাদিত ও তাজা সরবরাহ করা হয়। মূল্যগুলো অস্থায়ী — আজকের দর জানতে কল করুন।">প্রতিটি পণ্য আমাদের নিজস্ব খামারে উৎপাদিত ও তাজা সরবরাহ করা হয়। মূল্যগুলো অস্থায়ী — আজকের দর জানতে কল করুন।</p>
+      <h2 id="productsSectionTitle" data-en="Fresh from the farm" data-bn="খামার থেকে তাজা">খামার থেকে তাজা</h2>
+      <p id="productsSectionIntro" data-en="Every product is produced on our own farm and delivered fresh. Prices shown are placeholders — call for today's rate." data-bn="প্রতিটি পণ্য আমাদের নিজস্ব খামারে উৎপাদিত ও তাজা সরবরাহ করা হয়। মূল্যগুলো অস্থায়ী — আজকের দর জানতে কল করুন।">প্রতিটি পণ্য আমাদের নিজস্ব খামারে উৎপাদিত ও তাজা সরবরাহ করা হয়। মূল্যগুলো অস্থায়ী — আজকের দর জানতে কল করুন।</p>
     </div>
+    <div class="product-categories" id="productCategories" role="group" aria-label="Product categories"></div>
     <div class="product-grid" id="productGrid"></div>
   </div>
 </section>
@@ -152,8 +166,8 @@
 <section class="services" id="services">
   <div class="container">
     <div class="section-head">
-      <h2 data-en="What we do" data-bn="আমরা যা করি">আমরা যা করি</h2>
-      <p data-en="Beyond daily products, the farm offers hands-on livestock and agriculture services." data-bn="দৈনন্দিন পণ্যের পাশাপাশি খামার থেকে লাইভস্টক ও কৃষি সেবাও দেওয়া হয়।">দৈনন্দিন পণ্যের পাশাপাশি খামার থেকে লাইভস্টক ও কৃষি সেবাও দেওয়া হয়।</p>
+      <h2 id="servicesSectionTitle" data-en="What we do" data-bn="আমরা যা করি">আমরা যা করি</h2>
+      <p id="servicesSectionIntro" data-en="Beyond daily products, the farm offers hands-on livestock and agriculture services." data-bn="দৈনন্দিন পণ্যের পাশাপাশি খামার থেকে লাইভস্টক ও কৃষি সেবাও দেওয়া হয়।">দৈনন্দিন পণ্যের পাশাপাশি খামার থেকে লাইভস্টক ও কৃষি সেবাও দেওয়া হয়।</p>
     </div>
     <div class="service-grid" id="serviceGrid"></div>
   </div>
@@ -163,18 +177,13 @@
 <section class="story" id="story">
   <div class="container">
     <div class="story-badge">
-      <div class="big latin">২০১৩</div>
-      <div data-en="Established with a single cow and a big dream" data-bn="একটি গরু আর একটি বড় স্বপ্ন নিয়ে যাত্রা শুরু">একটি গরু আর একটি বড় স্বপ্ন নিয়ে যাত্রা শুরু</div>
+      <div class="big latin" id="storyYear">২০১৩</div>
+      <div id="storyTagline" data-en="Established with a single cow and a big dream" data-bn="একটি গরু আর একটি বড় স্বপ্ন নিয়ে যাত্রা শুরু">একটি গরু আর একটি বড় স্বপ্ন নিয়ে যাত্রা শুরু</div>
     </div>
     <div>
-      <h2 data-en="A family farm built on trust and barakah" data-bn="বিশ্বাস ও বরকতের উপর গড়া একটি পারিবারিক খামার">বিশ্বাস ও বরকতের উপর গড়া একটি পারিবারিক খামার</h2>
-      <p data-en="Barakah Agro &amp; Livestock Farm started small and grew through honest work. We raise our cattle and poultry without harmful shortcuts, grow vegetables with natural compost, and sell directly to families and local shops across the district." data-bn="বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম শুরু হয়েছিল ছোট থেকে, বেড়েছে সৎ পরিশ্রমের মধ্য দিয়ে। আমরা গবাদি পশু ও হাঁস-মুরগি পালন করি ক্ষতিকর শর্টকাট ছাড়াই, প্রাকৃতিক সারে শাকসবজি ফলাই এবং জেলার পরিবার ও স্থানীয় দোকানে সরাসরি বিক্রি করি।">বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম শুরু হয়েছিল ছোট থেকে, বেড়েছে সৎ পরিশ্রমের মধ্য দিয়ে। আমরা গবাদি পশু ও হাঁস-মুরগি পালন করি ক্ষতিকর শর্টকাট ছাড়াই, প্রাকৃতিক সারে শাকসবজি ফলাই এবং জেলার পরিবার ও স্থানীয় দোকানে সরাসরি বিক্রি করি।</p>
-      <ul class="story-list">
-        <li><span class="check">✓</span><span data-en="No hormones or artificial growth enhancers" data-bn="হরমোন বা কৃত্রিম গ্রোথ এনহ্যান্সার নেই">হরমোন বা কৃত্রিম গ্রোথ এনহ্যান্সার নেই</span></li>
-        <li><span class="check">✓</span><span data-en="Feed prepared on-farm with natural ingredients" data-bn="খামারেই প্রাকৃতিক উপাদানে তৈরি খাদ্য">খামারেই প্রাকৃতিক উপাদানে তৈরি খাদ্য</span></li>
-        <li><span class="check">✓</span><span data-en="Regular vet checkups and clean housing" data-bn="নিয়মিত পশু চিকিৎসক পরিদর্শন ও পরিচ্ছন্ন বাসস্থান">নিয়মিত পশু চিকিৎসক পরিদর্শন ও পরিচ্ছন্ন বাসস্থান</span></li>
-        <li><span class="check">✓</span><span data-en="Daily fresh delivery in the Haluaghat area" data-bn="হালুয়াঘাট এলাকায় প্রতিদিন তাজা ডেলিভারি">হালুয়াঘাট এলাকায় প্রতিদিন তাজা ডেলিভারি</span></li>
-      </ul>
+      <h2 id="storyTitle" data-en="A family farm built on trust and barakah" data-bn="বিশ্বাস ও বরকতের উপর গড়া একটি পারিবারিক খামার">বিশ্বাস ও বরকতের উপর গড়া একটি পারিবারিক খামার</h2>
+      <p id="storyDescription" data-en="Barakah Agro &amp; Livestock Farm started small and grew through honest work. We raise our cattle and poultry without harmful shortcuts, grow vegetables with natural compost, and sell directly to families and local shops across the district." data-bn="বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম শুরু হয়েছিল ছোট থেকে, বেড়েছে সৎ পরিশ্রমের মধ্য দিয়ে। আমরা গবাদি পশু ও হাঁস-মুরগি পালন করি ক্ষতিকর শর্টকাট ছাড়াই, প্রাকৃতিক সারে শাকসবজি ফলাই এবং জেলার পরিবার ও স্থানীয় দোকানে সরাসরি বিক্রি করি।">বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম শুরু হয়েছিল ছোট থেকে, বেড়েছে সৎ পরিশ্রমের মধ্য দিয়ে। আমরা গবাদি পশু ও হাঁস-মুরগি পালন করি ক্ষতিকর শর্টকাট ছাড়াই, প্রাকৃতিক সারে শাকসবজি ফলাই এবং জেলার পরিবার ও স্থানীয় দোকানে সরাসরি বিক্রি করি।</p>
+      <ul class="story-list" id="storyPoints"></ul>
     </div>
   </div>
 </section>
@@ -183,8 +192,8 @@
 <section class="gallery" id="gallery">
   <div class="container">
     <div class="section-head">
-      <h2 data-en="Glimpses of the farm" data-bn="খামারের এক ঝলক">খামারের এক ঝলক</h2>
-      <p data-en="Replace these placeholder scenes with your own farm photos — same captions, same grid." data-bn="এই দৃশ্যগুলো আপনার নিজের খামারের ছবি দিয়ে বদলে নিন — ক্যাপশন ও গ্রিড একই থাকবে।">এই দৃশ্যগুলো আপনার নিজের খামারের ছবি দিয়ে বদলে নিন — ক্যাপশন ও গ্রিড একই থাকবে।</p>
+      <h2 id="gallerySectionTitle" data-en="Glimpses of the farm" data-bn="খামারের এক ঝলক">খামারের এক ঝলক</h2>
+      <p id="gallerySectionIntro" data-en="A few moments from our farm." data-bn="আমাদের খামারের কিছু মুহূর্ত।">আমাদের খামারের কিছু মুহূর্ত।</p>
     </div>
     <div class="gallery-grid" id="galleryGrid"></div>
   </div>
@@ -194,20 +203,20 @@
 <section class="contact" id="contact">
   <div class="container">
     <div class="contact-panel">
-      <h2 data-en="Place an order or ask anything" data-bn="অর্ডার করুন অথবা যেকোনো কিছু জিজ্ঞাসা করুন">অর্ডার করুন অথবা যেকোনো কিছু জিজ্ঞাসা করুন</h2>
-      <p data-en="Call, WhatsApp or fill in the form — we reply within business hours." data-bn="কল করুন, হোয়াটসঅ্যাপ করুন অথবা ফর্ম পূরণ করুন — কার্যদিবসের মধ্যেই জবাব দেওয়া হয়।">কল করুন, হোয়াটসঅ্যাপ করুন অথবা ফর্ম পূরণ করুন — কার্যদিবসের মধ্যেই জবাব দেওয়া হয়।</p>
-      <a class="contact-row" href="tel:+8801631471516"><span>📞</span><span><small data-en="Phone" data-bn="ফোন">ফোন</small>+88 01631471516</span></a>
-      <a class="contact-row" href="https://wa.me/8801631471516"><span>💬</span><span><small>WhatsApp</small>+88 01631471516</span></a>
-      <a class="contact-row" href="mailto:barakahagrolivestockfarm@gmail.com"><span>✉️</span><span><small data-en="Email" data-bn="ইমেইল">ইমেইল</small>barakahagrolivestockfarm@gmail.com</span></a>
-      <div class="contact-row contact-row-static"><span>📍</span><span><small data-en="Farm address" data-bn="খামারের ঠিকানা">খামারের ঠিকানা</small><span data-en="Somoniya Para, Haluaghat, Mymensingh" data-bn="সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ">সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ</span></span></div>
-      <div class="contact-row contact-row-static"><span>🕐</span><span><small data-en="Open hours" data-bn="খোলার সময়">খোলার সময়</small><span data-en="Saturday–Thursday, 10:00 AM–8:00 PM; Friday, 3:00 PM–8:00 PM" data-bn="শনিবার–বৃহস্পতিবার, সকাল ১০টা–রাত ৮টা; শুক্রবার, বিকেল ৩টা–রাত ৮টা">শনিবার–বৃহস্পতিবার, সকাল ১০টা–রাত ৮টা; শুক্রবার, বিকেল ৩টা–রাত ৮টা</span></span></div>
+      <h2 id="contactSectionTitle" data-en="Place an order or ask anything" data-bn="অর্ডার করুন অথবা যেকোনো কিছু জিজ্ঞাসা করুন">অর্ডার করুন অথবা যেকোনো কিছু জিজ্ঞাসা করুন</h2>
+      <p id="contactSectionIntro" data-en="Call, WhatsApp or fill in the form — we reply within business hours." data-bn="কল করুন, হোয়াটসঅ্যাপ করুন অথবা ফর্ম পূরণ করুন — কার্যদিবসের মধ্যেই জবাব দেওয়া হয়।">কল করুন, হোয়াটসঅ্যাপ করুন অথবা ফর্ম পূরণ করুন — কার্যদিবসের মধ্যেই জবাব দেওয়া হয়।</p>
+      <a class="contact-row" id="contactPhoneLink" href="tel:+8801631471516"><span>📞</span><span><small id="contactPhoneCaption" data-en="Phone" data-bn="ফোন">ফোন</small><span id="contactPhoneValue">+88 01631471516</span></span></a>
+      <a class="contact-row" id="contactWhatsAppLink" href="https://wa.me/8801631471516"><span>💬</span><span><small>WhatsApp</small><span id="contactWhatsAppValue">+88 01631471516</span></span></a>
+      <a class="contact-row" id="contactEmailLink" href="mailto:barakahagrolivestockfarm@gmail.com"><span>✉️</span><span><small id="contactEmailCaption" data-en="Email" data-bn="ইমেইল">ইমেইল</small><span id="contactEmailValue">barakahagrolivestockfarm@gmail.com</span></span></a>
+      <div class="contact-row contact-row-static"><span>📍</span><span><small id="contactAddressCaption" data-en="Farm address" data-bn="খামারের ঠিকানা">খামারের ঠিকানা</small><span id="contactAddressValue" data-en="Somoniya Para, Haluaghat, Mymensingh" data-bn="সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ">সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ</span></span></div>
+      <div class="contact-row contact-row-static"><span>🕐</span><span><small id="contactHoursCaption" data-en="Open hours" data-bn="খোলার সময়">খোলার সময়</small><span id="contactHoursValue" data-en="Saturday–Thursday, 10:00 AM–8:00 PM; Friday, 3:00 PM–8:00 PM" data-bn="শনিবার–বৃহস্পতিবার, সকাল ১০টা–রাত ৮টা; শুক্রবার, বিকেল ৩টা–রাত ৮টা">শনিবার–বৃহস্পতিবার, সকাল ১০টা–রাত ৮টা; শুক্রবার, বিকেল ৩টা–রাত ৮টা</span></span></div>
     </div>
     <form class="form-card" id="orderForm" novalidate>
-      <h3 data-en="Order / inquiry form" data-bn="অর্ডার / জিজ্ঞাসা ফরম">অর্ডার / জিজ্ঞাসা ফরম</h3>
+      <h3 id="contactFormTitle" data-en="Order / inquiry form" data-bn="অর্ডার / জিজ্ঞাসা ফরম">অর্ডার / জিজ্ঞাসা ফরম</h3>
       <div class="form-grid">
-        <div class="field"><label for="fName" data-en="Your name *" data-bn="আপনার নাম *">আপনার নাম *</label><input id="fName" name="name" required data-en-ph="e.g. Rahim Uddin" data-bn-ph="যেমন: রহিম উদ্দিন" placeholder="যেমন: রহিম উদ্দিন"></div>
-        <div class="field"><label for="fPhone" data-en="Phone *" data-bn="ফোন নম্বর *">ফোন নম্বর *</label><input id="fPhone" name="phone" type="tel" required data-en-ph="01XXXXXXXXX" data-bn-ph="০১XXXXXXXXX" placeholder="০১XXXXXXXXX"></div>
-        <div class="field full"><label for="fProduct" data-en="What do you need?" data-bn="কী প্রয়োজন?">কী প্রয়োজন?</label>
+        <div class="field"><label id="contactNameLabel" for="fName" data-en="Your name *" data-bn="আপনার নাম *">আপনার নাম *</label><input id="fName" name="name" required data-en-ph="e.g. Rahim Uddin" data-bn-ph="যেমন: রহিম উদ্দিন" placeholder="যেমন: রহিম উদ্দিন"></div>
+        <div class="field"><label id="contactPhoneLabel" for="fPhone" data-en="Phone *" data-bn="ফোন নম্বর *">ফোন নম্বর *</label><input id="fPhone" name="phone" type="tel" required data-en-ph="01XXXXXXXXX" data-bn-ph="০১XXXXXXXXX" placeholder="০১XXXXXXXXX"></div>
+        <div class="field full"><label id="contactProductLabel" for="fProduct" data-en="What do you need?" data-bn="কী প্রয়োজন?">কী প্রয়োজন?</label>
           <select id="fProduct" name="product">
             <option data-en="Pure cow's milk" data-bn="খাঁটি গরুর দুধ">খাঁটি গরুর দুধ</option>
             <option data-en="Farm eggs" data-bn="খামারের ডিম">খামারের ডিম</option>
@@ -218,9 +227,9 @@
             <option data-en="Other" data-bn="অন্যান্য">অন্যান্য</option>
           </select>
         </div>
-        <div class="field full"><label for="fMsg" data-en="Message" data-bn="বার্তা">বার্তা</label><textarea id="fMsg" name="message" rows="3" data-en-ph="Quantity, delivery address, preferred time…" data-bn-ph="পরিমাণ, ডেলিভারির ঠিকানা, পছন্দের সময়…" placeholder="পরিমাণ, ডেলিভারির ঠিকানা, পছন্দের সময়…"></textarea></div>
+        <div class="field full"><label id="contactMessageLabel" for="fMsg" data-en="Message" data-bn="বার্তা">বার্তা</label><textarea id="fMsg" name="message" rows="3" data-en-ph="Quantity, delivery address, preferred time…" data-bn-ph="পরিমাণ, ডেলিভারির ঠিকানা, পছন্দের সময়…" placeholder="পরিমাণ, ডেলিভারির ঠিকানা, পছন্দের সময়…"></textarea></div>
       </div>
-      <button type="submit" class="btn btn-gold inquiry-submit"><span data-en="Send inquiry" data-bn="বার্তা পাঠান">বার্তা পাঠান</span></button>
+      <button type="submit" class="btn btn-gold inquiry-submit"><span id="contactSubmitLabel" data-en="Send inquiry" data-bn="বার্তা পাঠান">বার্তা পাঠান</span></button>
       <p class="form-msg err" id="formErr" data-en="Please fill in your name and a valid phone number." data-bn="অনুগ্রহ করে নাম ও সঠিক ফোন নম্বর দিন।">অনুগ্রহ করে নাম ও সঠিক ফোন নম্বর দিন।</p>
     </form>
   </div>
@@ -383,24 +392,77 @@
     </div>
     </div>
   </div>
-</aside>
+</section>
 
 <div class="shop-toast" id="shopToast" role="status" aria-live="polite"></div>
 <div class="inquiry-success-backdrop" id="inquirySuccessToast" role="status" aria-live="polite" aria-hidden="true" hidden>
   <div class="inquiry-success-card">
     <span class="inquiry-success-check" aria-hidden="true">✓</span>
-    <p data-en="Your inquiry was sent successfully." data-bn="আপনার জিজ্ঞাসাটি সফলভাবে পাঠানো হয়েছে।">আপনার জিজ্ঞাসাটি সফলভাবে পাঠানো হয়েছে।</p>
+    <p id="inquirySuccessMessage" data-en="Your inquiry was sent successfully." data-bn="আপনার জিজ্ঞাসাটি সফলভাবে পাঠানো হয়েছে।">আপনার জিজ্ঞাসাটি সফলভাবে পাঠানো হয়েছে।</p>
   </div>
 </div>
 
 <footer>
   <div class="container">
-    <div><b>বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম</b><br><span data-en="Barakah Agro &amp; Livestock Farm — Somoniya Para, Haluaghat, Mymensingh" data-bn="সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ">সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ</span></div>
-    <div>© <span class="latin">2026</span> · <span data-en="All rights reserved." data-bn="সর্বস্বত্ব সংরক্ষিত।">সর্বস্বত্ব সংরক্ষিত।</span></div>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img class="footer-logo" id="footerLogo" src="barakah-logo-profile-circle.png" alt="Barakah Agro and Livestock Farm logo" width="72" height="72" loading="lazy">
+        <div>
+          <h2 id="footerBrandName" data-en="Barakah Agro &amp; Livestock Farm" data-bn="বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম">বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম</h2>
+          <p id="footerTagline" data-en="Fresh from our farm to your home." data-bn="আমাদের খামার থেকে সরাসরি আপনার ঘরে।">আমাদের খামার থেকে সরাসরি আপনার ঘরে।</p>
+        </div>
+      </div>
+      <div class="footer-section">
+        <h3 data-en="Contact &amp; visit" data-bn="যোগাযোগ ও ঠিকানা">যোগাযোগ ও ঠিকানা</h3>
+        <div class="footer-contact-list">
+          <a class="footer-contact-row" id="footerPhoneLink" href="tel:+8801631471516">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2 1.5a15 15 0 0 0 5.5 5.5L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+            <span><small id="footerPhoneCaption" data-en="Phone" data-bn="ফোন">ফোন</small><span id="footerPhoneValue">+88 01631471516</span></span>
+          </a>
+          <a class="footer-contact-row" id="footerWhatsAppLink" href="https://wa.me/8801631471516" target="_blank" rel="noopener noreferrer" aria-label="Chat with Barakah Agro on WhatsApp">
+            <svg class="footer-whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 2.1.55 4.14 1.6 5.95L2.05 22l4.29-1.12a9.87 9.87 0 0 0 5.7 1.8h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-2.47.65.66-2.4-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23a8.2 8.2 0 0 1 5.82 2.42 8.2 8.2 0 0 1 2.4 5.82c0 4.54-3.7 8.23-8.2 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.4-.13-.57.12-.17.25-.65.8-.8.97-.15.17-.3.19-.55.06a6.6 6.6 0 0 1-1.94-1.2 7.3 7.3 0 0 1-1.34-1.67c-.14-.25 0-.38.11-.51.11-.11.25-.3.37-.44.12-.15.16-.25.25-.42.08-.17.04-.32-.02-.44-.06-.12-.55-1.35-.76-1.85-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.87-.88 2.12 0 1.25.9 2.46 1.03 2.63.12.17 1.76 2.7 4.28 3.78.6.26 1.06.41 1.43.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.2-.58.2-1.07.14-1.18-.06-.1-.23-.16-.48-.28z"/></svg>
+            <span><small>WhatsApp</small><span id="footerWhatsAppValue">+88 01631471516</span></span>
+          </a>
+          <a class="footer-contact-row" id="footerEmailLink" href="mailto:barakahagrolivestockfarm@gmail.com">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            <span><small id="footerEmailCaption" data-en="Email" data-bn="ইমেইল">ইমেইল</small><span id="footerEmailValue">barakahagrolivestockfarm@gmail.com</span></span>
+          </a>
+          <div class="footer-contact-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span><small id="footerAddressCaption" data-en="Farm address" data-bn="খামারের ঠিকানা">খামারের ঠিকানা</small><span id="footerAddressValue" data-en="Somoniya Para, Haluaghat, Mymensingh" data-bn="সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ">সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ</span></span>
+          </div>
+          <div class="footer-contact-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span><small id="footerHoursCaption" data-en="Opening hours" data-bn="খোলার সময়">খোলার সময়</small><span id="footerHoursValue" data-en="Sat–Thu, 10 AM–8 PM · Fri, 3 PM–8 PM" data-bn="শনি–বৃহস্পতি, সকাল ১০টা–রাত ৮টা · শুক্রবার, বিকেল ৩টা–রাত ৮টা">শনি–বৃহস্পতি, সকাল ১০টা–রাত ৮টা · শুক্রবার, বিকেল ৩টা–রাত ৮টা</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-section footer-social">
+        <h3 data-en="Follow us" data-bn="আমাদের অনুসরণ করুন">আমাদের অনুসরণ করুন</h3>
+        <div class="footer-social-links">
+          <a class="footer-social-link footer-social-facebook" id="footerFacebookLink" href="https://www.facebook.com/profile.php?id=61589527175594" target="_blank" rel="noopener noreferrer" aria-label="Visit Barakah Agro on Facebook">
+            <span class="footer-social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8.3h2.8l.4-3.2h-3.2V7.4c0-.9.3-1.6 1.6-1.6h1.7V3c-.3 0-1.4-.1-2.7-.1-2.7 0-4.6 1.7-4.6 4.8v1.8H6.7v3.2h2.8V21z"/></svg></span>
+            <span>Facebook</span>
+          </a>
+          <a class="footer-social-link footer-social-instagram" id="footerInstagramLink" href="https://www.instagram.com/barakahagrolivestockfarm/" target="_blank" rel="noopener noreferrer" aria-label="Visit Barakah Agro on Instagram">
+            <span class="footer-social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="instagramGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".45" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-dot" cx="18" cy="6.5" r="1"/></svg></span>
+            <span>Instagram</span>
+          </a>
+          <a class="footer-social-link footer-social-youtube" id="footerYoutubeLink" href="https://www.youtube.com/@BarakahAgroLivestockFarm" target="_blank" rel="noopener noreferrer" aria-label="Visit Barakah Agro on YouTube">
+            <span class="footer-social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8Z"/><path class="youtube-play" d="m9.7 15.4 6.2-3.4-6.2-3.4z"/></svg></span>
+            <span>YouTube</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span class="latin">2026</span> Barakah Agro &amp; Livestock Farm</span>
+      <span id="footerCopyright" data-en="All rights reserved." data-bn="সর্বস্বত্ব সংরক্ষিত।">সর্বস্বত্ব সংরক্ষিত।</span>
+    </div>
   </div>
 </footer>
 
-<a class="wa-float" href="https://wa.me/8801631471516" aria-label="WhatsApp chat">
+<a class="wa-float" id="floatingWhatsAppLink" href="https://wa.me/8801631471516" aria-label="Chat with Barakah Agro on WhatsApp" title="WhatsApp">
   <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 2.1.55 4.14 1.6 5.95L2.05 22l4.29-1.12a9.87 9.87 0 0 0 5.7 1.8h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-2.47.65.66-2.4-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23a8.2 8.2 0 0 1 5.82 2.42 8.2 8.2 0 0 1 2.4 5.82c0 4.54-3.7 8.23-8.2 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.4-.13-.57.12-.17.25-.65.8-.8.97-.15.17-.3.19-.55.06a6.6 6.6 0 0 1-1.94-1.2 7.3 7.3 0 0 1-1.34-1.67c-.14-.25 0-.38.11-.51.11-.11.25-.3.37-.44.12-.15.16-.25.25-.42.08-.17.04-.32-.02-.44-.06-.12-.55-1.35-.76-1.85-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.87-.88 2.12 0 1.25.9 2.46 1.03 2.63.12.17 1.76 2.7 4.28 3.78.6.26 1.06.41 1.43.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.2-.58.2-1.07.14-1.18-.06-.1-.23-.16-.48-.28z"/></svg>
 </a>
 

@@ -2,29 +2,20 @@
    BARAKAH AGRO — ADMIN PANEL
    The data layer uses a browser-local shared store for the prototype.
    ===================================================================== */
-const U = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=80`;
 const taka = n => '৳' + Number(n).toLocaleString('en-IN');
+const initialSiteContent = window.BarakahStore.getSiteContent();
 
 const DB = {
   products: window.BarakahStore.getProducts(),
   orders: window.BarakahStore.getOrders(),
   coupons: window.BarakahStore.getCoupons(),
   paymentLinks: window.BarakahStore.getPaymentLinks(),
-  gallery: [
-    { id:1, caption:'দুগ্ধ খামারের সকাল / Morning at the dairy', url:U('1500595046743-cd271d694d30') },
-    { id:2, caption:'দেশি মুরগি / Country chickens',             url:U('1548550023-2bdb3c5beed7') },
-    { id:3, caption:'অর্গানিক বাগান / Organic garden',           url:U('1416879595882-3373a0480b5b') },
-    { id:4, caption:'চরিগ্রাম খামার, ড্রোন ভিউ / Aerial view',   url:U('1500382017468-9049fed747ef') },
-    { id:5, caption:'খামারের ডিম / Fresh farm eggs',             url:U('1582722872445-44dc5f7e3c3f') },
-    { id:6, caption:'গোয়াল ঘর / The cattle shed',               url:U('1625246333195-78d4f61ad8dc') },
-    { id:7, caption:'ধান ক্ষেত / The paddy field',               url:U('1464226184884-fa280b87c399') },
-    { id:8, caption:'দুধ দোহনের সময় / Milking time',            url:U('1570042225831-d98fa7577f1e') },
-    { id:9, caption:'পশু মেলায় আমাদের গরু / Cattle fair',       url:U('1527153857715-3908f2bae5e8') }
-  ]
+  siteContent: initialSiteContent,
+  gallery: initialSiteContent.gallery
 };
 let nextProductId = Math.max(0, ...DB.products.map(p => p.id)) + 1;
 let nextCouponId = Math.max(0, ...DB.coupons.map(c => c.id)) + 1;
-let nextGalleryId = 10;
+let nextGalleryId = Math.max(0, ...DB.gallery.map(g => g.id)) + 1;
 
 const api = {
   async listProducts(){
@@ -87,6 +78,10 @@ const api = {
     window.BarakahStore.savePaymentLinks(links);
     DB.paymentLinks = structuredClone(links);
   },
+  async saveSiteContent(content){
+    window.BarakahStore.saveSiteContent(content);
+    DB.siteContent = window.BarakahStore.getSiteContent();
+  },
   async setOrderStatus(id, status){
     const o = DB.orders.find(x => x.id === id);
     if (!o) return;
@@ -101,10 +96,33 @@ const api = {
     Object.assign(inquiry, updated);
     return inquiry;
   },
-  async listGallery(){ return structuredClone(DB.gallery); },
-  async addGallery(item){ /* TODO: POST /api/gallery */ const g = { ...item, id: nextGalleryId++ }; DB.gallery.push(g); return g; },
-  async updateGallery(id, patch){ /* TODO: PATCH /api/gallery/:id */ const g = DB.gallery.find(x => x.id === id); if (g) Object.assign(g, patch); return g; },
-  async deleteGallery(id){ /* TODO: DELETE /api/gallery/:id */ DB.gallery = DB.gallery.filter(x => x.id !== id); }
+  async listGallery(){
+    DB.siteContent = window.BarakahStore.getSiteContent();
+    DB.gallery.splice(0, DB.gallery.length, ...DB.siteContent.gallery);
+    nextGalleryId = Math.max(0, ...DB.gallery.map(g => g.id)) + 1;
+    return structuredClone(DB.gallery);
+  },
+  async saveGallery(){
+    window.BarakahStore.saveGallery(DB.gallery);
+    DB.siteContent = window.BarakahStore.getSiteContent();
+  },
+  async addGallery(item){
+    const galleryItem = { ...item, id:nextGalleryId++, cls:'gExtra' };
+    DB.gallery.push(galleryItem);
+    await this.saveGallery();
+    return galleryItem;
+  },
+  async updateGallery(id, patch){
+    const item = DB.gallery.find(g => g.id === id);
+    if (!item) throw new Error(`Gallery photo ${id} was not found.`);
+    Object.assign(item, patch);
+    await this.saveGallery();
+    return item;
+  },
+  async deleteGallery(id){
+    DB.gallery = DB.gallery.filter(g => g.id !== id);
+    await this.saveGallery();
+  }
 };
 
 /* ============ UTILITIES ============ */
@@ -142,13 +160,14 @@ $('#loginForm').addEventListener('submit', e => {
   loginScreen.style.display = 'none';
   $('#app').removeAttribute('aria-hidden');
   renderAll();
+  renderWebsiteContentEditor();
   toast('Welcome back, Farm Manager');
 });
 $('#logoutBtn').addEventListener('click', () => { loginScreen.style.display = 'flex'; $('#app').setAttribute('aria-hidden', 'true'); });
 
 /* ============ SIDEBAR / NAV ============ */
 const sidebar = $('#sidebar'), overlay = $('#sidebarOverlay'), hamburger = $('#hamburger');
-const titles = { 'page-dashboard':'Dashboard', 'page-products':'Products & Stock', 'page-orders':'Orders', 'page-messages':'Customer Messages', 'page-coupons':'Coupons & Payments', 'page-gallery':'Gallery' };
+const titles = { 'page-dashboard':'Dashboard', 'page-products':'Products & Stock', 'page-orders':'Orders', 'page-messages':'Customer Messages', 'page-coupons':'Coupons & Payments', 'page-content':'Website Content', 'page-gallery':'Gallery' };
 function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('show'); hamburger.setAttribute('aria-expanded','false'); }
 hamburger.addEventListener('click', () => { const open = sidebar.classList.toggle('open'); overlay.classList.toggle('show', open); hamburger.setAttribute('aria-expanded', String(open)); });
 overlay.addEventListener('click', closeSidebar);
@@ -156,11 +175,226 @@ function goTo(pageId){
   $$('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
   $$('.side-link[data-page]').forEach(l => l.classList.toggle('active', l.dataset.page === pageId));
   $('#topbarTitle').textContent = titles[pageId] || 'Dashboard';
+  if (pageId === 'page-content' && typeof renderWebsiteContentEditor === 'function') renderWebsiteContentEditor();
   closeSidebar();
   window.scrollTo({ top: 0 });
 }
 $$('.side-link[data-page]').forEach(l => l.addEventListener('click', () => goTo(l.dataset.page)));
 document.addEventListener('click', e => { const t = e.target.closest('[data-goto]'); if (t) goTo(t.dataset.goto); });
+
+/* ============ WEBSITE CONTENT ============ */
+const websiteContentForm = $('#websiteContentForm');
+let websiteLogo = DB.siteContent.branding.logo || '';
+let contentEditorDirty = false;
+let contentEditorConflict = false;
+function pairedContentField(label, path, values, textarea = false, customAttributes = {}){
+  const control = (language, value) => {
+    const fieldName = path ? `name="${path}.${language}"` : '';
+    const attributes = customAttributes[language] || '';
+    return textarea
+      ? `<textarea ${fieldName} rows="3" ${attributes}>${esc(value)}</textarea>`
+      : `<input ${fieldName} value="${esc(value)}" ${attributes}>`;
+  };
+  return `<div class="content-field-pair">
+    <span class="content-field-title">${esc(label)}</span>
+    <div class="content-language-grid">
+      <label>বাংলা${control('bn', values.bn || '')}</label>
+      <label>English${control('en', values.en || '')}</label>
+    </div>
+  </div>`;
+}
+function serviceEditorItem(service, index){
+  return `<article class="content-item-editor" data-content-service data-id="${Number(service.id) || index + 1}">
+    <div class="content-item-head"><strong>Service ${index + 1}</strong><button class="btn btn-ghost content-remove" type="button" data-remove-service>Remove</button></div>
+    ${pairedContentField('Service name', '', { bn:service.bn, en:service.en }, false, { bn:'data-service-field="bn"', en:'data-service-field="en"' })}
+    ${pairedContentField('Service description', '', { bn:service.bnD, en:service.enD }, true, { bn:'data-service-field="bnD"', en:'data-service-field="enD"' })}
+  </article>`;
+}
+function storyPointEditor(point, index){
+  return `<article class="content-item-editor content-point-editor" data-content-point data-id="${index + 1}">
+    <div class="content-item-head"><strong>Farm promise ${index + 1}</strong><button class="btn btn-ghost content-remove" type="button" data-remove-point>Remove</button></div>
+    ${pairedContentField('Statement', '', point, false, { bn:'data-point-field="bn"', en:'data-point-field="en"' })}
+  </article>`;
+}
+function renderWebsiteContentEditor(){
+  contentEditorDirty = false;
+  contentEditorConflict = false;
+  const content = DB.siteContent;
+  const { hero, productsSection, services, story, contact, branding, gallerySection } = content;
+  websiteLogo = branding.logo || '';
+  $('#websiteContentEditor').innerHTML = `
+    <section class="panel content-editor-panel">
+      <div class="panel-head"><h2>Home page introduction</h2></div>
+      ${pairedContentField('Main heading', 'hero.title', hero.title)}
+      ${pairedContentField('Introduction', 'hero.description', hero.description, true)}
+      ${pairedContentField('Call button', 'hero.callLabel', hero.callLabel)}
+      ${pairedContentField('WhatsApp button', 'hero.whatsappLabel', hero.whatsappLabel)}
+      <div class="content-item-list">${hero.stats.map((stat, index) => `
+        <article class="content-item-editor" data-content-stat="${index}">
+          <div class="field"><label>Stat value</label><input data-stat-value value="${esc(stat.value)}"></div>
+          ${pairedContentField('Stat label', '', stat, false, { bn:'data-stat-field="bn"', en:'data-stat-field="en"' })}
+        </article>`).join('')}</div>
+    </section>
+    <section class="panel content-editor-panel">
+      <div class="panel-head"><h2>Products section</h2></div>
+      ${pairedContentField('Section heading', 'productsSection.title', productsSection.title)}
+      ${pairedContentField('Section introduction', 'productsSection.intro', productsSection.intro, true)}
+    </section>
+    <section class="panel content-editor-panel">
+      <div class="panel-head"><h2>Services</h2></div>
+      ${pairedContentField('Section heading', 'services.title', services.title)}
+      ${pairedContentField('Section introduction', 'services.intro', services.intro, true)}
+      <div class="content-item-list" id="contentServicesList">${services.items.map(serviceEditorItem).join('')}</div>
+      <button class="btn btn-ghost" type="button" id="addContentService">+ Add service</button>
+    </section>
+    <section class="panel content-editor-panel">
+      <div class="panel-head"><h2>Our story</h2></div>
+      <div class="field content-year-field"><label for="contentStoryYear">Established year</label><input id="contentStoryYear" name="story.year" value="${esc(story.year)}" maxlength="12"></div>
+      ${pairedContentField('Story badge', 'story.tagline', story.tagline)}
+      ${pairedContentField('Heading', 'story.title', story.title)}
+      ${pairedContentField('Story', 'story.description', story.description, true)}
+      <div class="content-item-list" id="contentStoryPoints">${story.points.map(storyPointEditor).join('')}</div>
+      <button class="btn btn-ghost" type="button" id="addStoryPoint">+ Add statement</button>
+    </section>
+    <section class="panel content-editor-panel">
+      <div class="panel-head"><h2>Contact section and inquiry form</h2></div>
+      ${pairedContentField('Contact heading', 'contact.title', contact.title)}
+      ${pairedContentField('Contact introduction', 'contact.intro', contact.intro, true)}
+      <div class="form-grid content-single-fields">
+        <div class="field"><label for="contentPhone">Phone / WhatsApp</label><input id="contentPhone" name="contact.phone" value="${esc(contact.phone)}" type="tel" required></div>
+        <div class="field"><label for="contentEmail">Email</label><input id="contentEmail" name="contact.email" value="${esc(contact.email)}" type="email" required></div>
+      </div>
+      ${pairedContentField('Farm address', 'contact.address', contact.address)}
+      ${pairedContentField('Business hours', 'contact.hours', contact.hours)}
+      ${pairedContentField('Inquiry form heading', 'contact.formTitle', contact.formTitle)}
+      ${pairedContentField('Name field label', 'contact.nameLabel', contact.nameLabel)}
+      ${pairedContentField('Phone field label', 'contact.phoneLabel', contact.phoneLabel)}
+      ${pairedContentField('Product field label', 'contact.productLabel', contact.productLabel)}
+      ${pairedContentField('Message field label', 'contact.messageLabel', contact.messageLabel)}
+      ${pairedContentField('Name placeholder', 'contact.namePlaceholder', contact.namePlaceholder)}
+      ${pairedContentField('Phone placeholder', 'contact.phonePlaceholder', contact.phonePlaceholder)}
+      ${pairedContentField('Message placeholder', 'contact.messagePlaceholder', contact.messagePlaceholder)}
+      ${pairedContentField('Submit button', 'contact.submitLabel', contact.submitLabel)}
+      ${pairedContentField('Inquiry validation message', 'contact.errorMessage', contact.errorMessage)}
+      ${pairedContentField('Inquiry success message', 'contact.successMessage', contact.successMessage)}
+      ${pairedContentField('Phone label', 'contact.phoneCaption', contact.phoneCaption)}
+      ${pairedContentField('Email label', 'contact.emailCaption', contact.emailCaption)}
+      ${pairedContentField('Address label', 'contact.addressCaption', contact.addressCaption)}
+      ${pairedContentField('Opening-hours label', 'contact.hoursCaption', contact.hoursCaption)}
+    </section>
+    <section class="panel content-editor-panel">
+      <div class="panel-head"><h2>Logo, footer and social links</h2></div>
+      <div class="content-logo-row">
+        <img id="siteLogoPreview" src="${esc(websiteLogo || 'barakah-logo-profile-circle.png')}" alt="Website logo preview">
+        <div class="field"><label for="siteLogoFile">Upload website logo</label><input class="file-input" id="siteLogoFile" type="file" accept="image/*"><button class="btn btn-ghost" type="button" id="clearSiteLogo">Use original logo</button></div>
+      </div>
+      ${pairedContentField('Farm name', 'branding.name', branding.name)}
+      ${pairedContentField('Footer tagline', 'branding.tagline', branding.tagline)}
+      ${pairedContentField('Copyright line', 'branding.copyright', branding.copyright)}
+      <div class="form-grid content-single-fields">
+        <div class="field"><label for="contentFacebook">Facebook page URL</label><input id="contentFacebook" name="branding.social.facebook" type="url" value="${esc(branding.social.facebook)}" required></div>
+        <div class="field"><label for="contentInstagram">Instagram page URL</label><input id="contentInstagram" name="branding.social.instagram" type="url" value="${esc(branding.social.instagram)}" required></div>
+        <div class="field full"><label for="contentYoutube">YouTube page URL</label><input id="contentYoutube" name="branding.social.youtube" type="url" value="${esc(branding.social.youtube)}" required></div>
+      </div>
+    </section>`;
+  $('#websiteContentEditor').insertAdjacentHTML('beforeend', `
+    <section class="panel content-editor-panel">
+      <div class="panel-head"><h2>Gallery section heading</h2></div>
+      ${pairedContentField('Section heading', 'gallerySection.title', gallerySection.title)}
+      ${pairedContentField('Section introduction', 'gallerySection.intro', gallerySection.intro, true)}
+    </section>`);
+}
+function readContentField(form, name){
+  const field = form.elements.namedItem(name);
+  if (!field) throw new Error(`Content field ${name} is missing.`);
+  return field.value.trim();
+}
+function readContentPair(form, path){
+  return { bn:readContentField(form, `${path}.bn`), en:readContentField(form, `${path}.en`) };
+}
+function renderSiteLogoPreview(){
+  $('#siteLogoPreview').src = websiteLogo || 'barakah-logo-profile-circle.png';
+}
+websiteContentForm.addEventListener('click', event => {
+  if (event.target.closest('[data-remove-service],[data-remove-point],#addContentService,#addStoryPoint,#clearSiteLogo')) contentEditorDirty = true;
+  if (event.target.closest('[data-remove-service]')) event.target.closest('[data-content-service]').remove();
+  if (event.target.closest('[data-remove-point]')) event.target.closest('[data-content-point]').remove();
+  if (event.target.closest('#addContentService')) {
+    const list = $('#contentServicesList');
+    list.insertAdjacentHTML('beforeend', serviceEditorItem({ id:Date.now(), bn:'', en:'', bnD:'', enD:'' }, list.children.length));
+  }
+  if (event.target.closest('#addStoryPoint')) {
+    const list = $('#contentStoryPoints');
+    list.insertAdjacentHTML('beforeend', storyPointEditor({ bn:'', en:'' }, list.children.length));
+  }
+  if (event.target.closest('#clearSiteLogo')) {
+    websiteLogo = '';
+    $('#siteLogoFile').value = '';
+    renderSiteLogoPreview();
+  }
+});
+websiteContentForm.addEventListener('input', () => { contentEditorDirty = true; });
+websiteContentForm.addEventListener('change', async event => {
+  if (event.target.id !== 'siteLogoFile' || !event.target.files?.[0]) return;
+  contentEditorDirty = true;
+  try {
+    websiteLogo = await readImageScaled(event.target.files[0]);
+    renderSiteLogoPreview();
+  } catch (error) {
+    toast(`Could not load logo: ${error.message}`);
+    event.target.value = '';
+  }
+});
+websiteContentForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  try {
+    if (contentEditorConflict) throw new Error('Website content changed in another tab. Reopen this page before saving to avoid overwriting those changes.');
+    const content = structuredClone(DB.siteContent);
+    for (const [section, keys] of Object.entries({
+      hero:['title','description','callLabel','whatsappLabel'],
+      productsSection:['title','intro'],
+      services:['title','intro'],
+      story:['tagline','title','description'],
+      contact:['title','intro','formTitle','nameLabel','phoneLabel','productLabel','messageLabel','namePlaceholder','phonePlaceholder','messagePlaceholder','submitLabel','errorMessage','successMessage','phoneCaption','emailCaption','addressCaption','hoursCaption'],
+      branding:['name','tagline','copyright'],
+      gallerySection:['title','intro']
+    })) {
+      for (const key of keys) content[section][key] = readContentPair(form, `${section}.${key}`);
+    }
+    content.story.year = readContentField(form, 'story.year');
+    content.services.items = $$('#contentServicesList [data-content-service]').map((row, index) => ({
+      id:Number(row.dataset.id) || index + 1,
+      bn:row.querySelector('[data-service-field="bn"]').value.trim(),
+      en:row.querySelector('[data-service-field="en"]').value.trim(),
+      bnD:row.querySelector('[data-service-field="bnD"]').value.trim(),
+      enD:row.querySelector('[data-service-field="enD"]').value.trim()
+    }));
+    content.story.points = $$('#contentStoryPoints [data-content-point]').map(row => ({
+      bn:row.querySelector('[data-point-field="bn"]').value.trim(),
+      en:row.querySelector('[data-point-field="en"]').value.trim()
+    }));
+    content.hero.stats = $$('#websiteContentEditor [data-content-stat]').map((row, index) => ({
+      value:row.querySelector('[data-stat-value]').value.trim(),
+      bn:row.querySelector('[data-stat-field="bn"]').value.trim(),
+      en:row.querySelector('[data-stat-field="en"]').value.trim(),
+      id:index + 1
+    }));
+    content.contact.phone = readContentField(form, 'contact.phone');
+    content.contact.email = readContentField(form, 'contact.email');
+    content.branding.logo = websiteLogo;
+    for (const provider of ['facebook','instagram','youtube']) {
+      const socialUrl = readContentField(form, `branding.social.${provider}`);
+      if (!socialUrl.startsWith('https://')) throw new Error(`${provider} links must use HTTPS.`);
+      content.branding.social[provider] = socialUrl;
+    }
+    await api.saveSiteContent(content);
+    renderWebsiteContentEditor();
+    toast('Website content saved');
+  } catch (error) {
+    toast(`Could not save website content: ${error.message}`);
+  }
+});
 
 /* ============ DATE ============ */
 $('#todayDate').textContent = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'long', year:'numeric' });
@@ -621,12 +855,15 @@ $('#advanceOrderBtn').addEventListener('click', async () => {
 /* ============ GALLERY ============ */
 async function renderGallery(){
   const list = await api.listGallery();
-  $('#gadminGrid').innerHTML = list.map(g => `
+  $('#gadminGrid').innerHTML = list.length ? list.map(g => `
     <figure class="gadmin-item" data-view-gallery="${g.id}">
-      <img src="${esc(g.url)}" alt="${esc(g.caption)}" loading="lazy" title="Click to enlarge">
-      <figcaption>${esc(g.caption)}</figcaption>
-      <button class="gadmin-del" data-del-gallery="${g.id}" aria-label="Delete photo">✕</button>
-    </figure>`).join('');
+      <img src="${esc(g.image)}" alt="${esc(g.en)}" loading="lazy" title="Click to enlarge">
+      <figcaption><span>${esc(g.bn)}</span><small>${esc(g.en)}</small></figcaption>
+      <div class="gadmin-actions">
+        <button class="gadmin-edit" type="button" data-edit-gallery="${g.id}" aria-label="Edit photo and captions">✏️</button>
+        <button class="gadmin-del" type="button" data-del-gallery="${g.id}" aria-label="Delete photo">✕</button>
+      </div>
+    </figure>`).join('') : '<p class="table-empty">No gallery photos yet. Add a photo to show it on the website.</p>';
 }
 $('#gadminGrid').addEventListener('error', event => {
   if (event.target instanceof HTMLImageElement && event.target.closest('.gadmin-item')) event.target.remove();
@@ -641,23 +878,32 @@ function resetGalleryFile(){
 }
 const prettyName = n => String(n || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Gallery photo';
 function readImageScaled(file){
+  if (!file.type.startsWith('image/')) return Promise.reject(new Error('Choose an image file.'));
+  if (file.size > 12 * 1024 * 1024) return Promise.reject(new Error('Choose an image smaller than 12 MB.'));
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Could not read the file'));
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const MAX = 1280;
+        const MAX = 1100;
         const scale = Math.min(1, MAX / Math.max(img.width, img.height));
-        if (scale >= 1) { resolve(reader.result); return; }
         const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const context = canvas.getContext('2d');
+        if (!context) { reject(new Error('Could not prepare the image for saving')); return; }
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(img, 0, 0, canvas.width, canvas.height);
+        try {
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        } catch (error) {
+          reject(new Error(`Could not compress the image: ${error.message}`));
+        }
       };
       img.onerror = () => reject(new Error('That file is not a readable image'));
-      img.src = reader.result;
+      img.src = String(reader.result);
     };
     reader.readAsDataURL(file);
   });
@@ -668,7 +914,7 @@ $('#gFile').addEventListener('change', async e => {
   galleryFiles = [];
   for (const file of files) {
     try { galleryFiles.push({ src: await readImageScaled(file), name: file.name }); }
-    catch (err) { toast(`Skipped ${file.name}: not a readable image`); }
+    catch (err) { toast(`Skipped ${file.name}: ${err.message}`); }
   }
   $('#gFilePreviewList').innerHTML = galleryFiles.map(f => `<img src="${f.src}" alt="${esc(f.name)}" title="${esc(f.name)}">`).join('');
   $('#gFilePreview').hidden = galleryFiles.length === 0;
@@ -677,32 +923,69 @@ $('#gFile').addEventListener('change', async e => {
 $('#gFileClear').addEventListener('click', resetGalleryFile);
 $('#gUrl').addEventListener('input', () => { if ($('#gUrl').value.trim()) resetGalleryFile(); });
 
-$('#addGalleryBtn').addEventListener('click', () => { $('#gUrl').value=''; $('#gCaption').value=''; resetGalleryFile(); openModal('galleryModal'); $('#gUrl').focus(); });
+function openGalleryEditor(item = null){
+  $('#galleryModalTitle').textContent = item ? 'Edit photo' : 'Add photo';
+  $('#gallerySaveBtn').textContent = item ? 'Save changes' : 'Add photo';
+  $('#gId').value = item ? item.id : '';
+  $('#gUrl').value = '';
+  $('#gCaptionBn').value = item?.bn || '';
+  $('#gCaptionEn').value = item?.en || '';
+  resetGalleryFile();
+  $('#gFile').multiple = !item;
+  openModal('galleryModal');
+  $('#gCaptionBn').focus();
+}
+$('#addGalleryBtn').addEventListener('click', () => openGalleryEditor());
 $('#galleryForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const caption = $('#gCaption').value.trim();
-  if (galleryFiles.length) {
-    for (const f of galleryFiles) {
-      await api.addGallery({ url: f.src, caption: caption || prettyName(f.name) });
+  const id = Number($('#gId').value);
+  const bn = $('#gCaptionBn').value.trim();
+  const en = $('#gCaptionEn').value.trim();
+  try {
+    if (id) {
+      const current = DB.gallery.find(item => item.id === id);
+      if (!current) throw new Error(`Gallery photo ${id} was not found.`);
+      const image = galleryFiles[0]?.src || $('#gUrl').value.trim() || current.image;
+      await api.updateGallery(id, { image, bn:bn || current.bn, en:en || current.en });
+      toast('Photo and captions updated');
+    } else if (galleryFiles.length) {
+      for (const file of galleryFiles) {
+        await api.addGallery({
+          image:file.src,
+          bn:bn || prettyName(file.name),
+          en:en || prettyName(file.name)
+        });
+      }
+      toast(galleryFiles.length > 1 ? `${galleryFiles.length} photos added to gallery` : 'Photo added to gallery');
+    } else {
+      const image = $('#gUrl').value.trim();
+      if (!image) { toast('Add an image URL or upload a photo from your device'); $('#gUrl').focus(); return; }
+      if (!bn && !en) { toast('Add a caption in Bangla or English'); $('#gCaptionBn').focus(); return; }
+      await api.addGallery({ image, bn:bn || en, en:en || bn });
+      toast('Photo added to gallery');
     }
-    toast(galleryFiles.length > 1 ? `${galleryFiles.length} photos added to gallery` : 'Photo added to gallery');
-  } else {
-    const url = $('#gUrl').value.trim();
-    if (!url) { toast('Add an image URL or upload photos from your device'); $('#gUrl').focus(); return; }
-    await api.addGallery({ url, caption: caption || 'Gallery photo' });
-    toast('Photo added to gallery');
+    closeModals();
+    await renderGallery();
+    resetGalleryFile();
+  } catch (error) {
+    toast(`Could not save gallery photo: ${error.message}`);
   }
-  closeModals(); renderGallery(); resetGalleryFile();
 });
 document.addEventListener('click', async e => {
   const id = e.target.closest('[data-del-gallery]')?.dataset.delGallery;
-  if (id && await askConfirm('Remove this photo from the gallery?', { title: 'Remove photo', okLabel: 'Remove' })) { await api.deleteGallery(Number(id)); toast('Photo removed'); renderGallery(); }
+  if (id && await askConfirm('Remove this photo from the gallery?', { title: 'Remove photo', okLabel: 'Remove' })) {
+    try { await api.deleteGallery(Number(id)); toast('Photo removed'); await renderGallery(); }
+    catch (error) { toast(`Could not remove photo: ${error.message}`); }
+  }
+});
+$('#gadminGrid').addEventListener('click', event => {
+  const button = event.target.closest('[data-edit-gallery]');
+  if (button) openGalleryEditor(DB.gallery.find(item => item.id === Number(button.dataset.editGallery)));
 });
 
 /* ============ LIGHTBOX (click-to-enlarge viewer) ============ */
 const lightbox = $('#lightbox');
 let lbIndex = 0;
-function exitCaptionEdit(){ $('#lbCaption').hidden = false; $('#lbCaptionInput').hidden = true; }
 function openLightbox(id){
   const i = DB.gallery.findIndex(g => g.id === id);
   if (i < 0) return;
@@ -711,16 +994,15 @@ function openLightbox(id){
   lightbox.hidden = false;
   document.body.style.overflow = 'hidden';
 }
-function closeLightbox(){ lightbox.hidden = true; document.body.style.overflow = ''; exitCaptionEdit(); }
+function closeLightbox(){ lightbox.hidden = true; document.body.style.overflow = ''; }
 function renderLightbox(){
   const list = DB.gallery;
   const g = list[lbIndex];
   if (!g) { closeLightbox(); renderGallery(); return; }
-  $('#lbImg').src = g.url;
-  $('#lbImg').alt = g.caption;
-  $('#lbCaption').textContent = g.caption;
+  $('#lbImg').src = g.image;
+  $('#lbImg').alt = g.en;
+  $('#lbCaption').textContent = [g.bn, g.en].filter(Boolean).join(' / ');
   $('#lbCounter').textContent = `${lbIndex + 1} / ${list.length}`;
-  exitCaptionEdit();
 }
 function stepLightbox(dir){
   const n = DB.gallery.length; if (!n) return;
@@ -733,41 +1015,30 @@ $('#lbClose').addEventListener('click', closeLightbox);
 lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
 document.addEventListener('keydown', e => {
   if (lightbox.hidden) return;
-  if (e.target.id === 'lbCaptionInput') { if (e.key === 'Escape') { exitCaptionEdit(); } return; }
   if (e.key === 'Escape') closeLightbox();
   else if (e.key === 'ArrowLeft') stepLightbox(-1);
   else if (e.key === 'ArrowRight') stepLightbox(1);
 });
 $('#lbEdit').addEventListener('click', () => {
-  const input = $('#lbCaptionInput');
-  if (!input.hidden) { input.blur(); return; }
-  input.value = DB.gallery[lbIndex].caption;
-  $('#lbCaption').hidden = true;
-  input.hidden = false;
-  input.focus(); input.select();
+  const item = DB.gallery[lbIndex];
+  if (!item) return;
+  closeLightbox();
+  openGalleryEditor(item);
 });
-async function commitCaptionEdit(){
-  const input = $('#lbCaptionInput');
-  if (input.hidden) return;
-  const v = input.value.trim();
-  const g = DB.gallery[lbIndex];
-  if (v && v !== g.caption) { await api.updateGallery(g.id, { caption: v }); toast('Caption updated'); }
-  $('#lbCaption').textContent = DB.gallery[lbIndex].caption;
-  exitCaptionEdit();
-  renderGallery();
-}
-$('#lbCaptionInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
-$('#lbCaptionInput').addEventListener('blur', commitCaptionEdit);
 $('#lbDelete').addEventListener('click', async () => {
   const g = DB.gallery[lbIndex]; if (!g) return;
-  if (!(await askConfirm(g.caption, { title: 'Delete this photo?', okLabel: 'Delete' }))) return;
-  await api.deleteGallery(g.id);
-  toast('Photo removed');
-  if (DB.gallery.length) lbIndex = Math.min(lbIndex, DB.gallery.length - 1);
-  renderLightbox(); renderGallery();
+  if (!(await askConfirm([g.bn, g.en].filter(Boolean).join(' / '), { title: 'Delete this photo?', okLabel: 'Delete' }))) return;
+  try {
+    await api.deleteGallery(g.id);
+    toast('Photo removed');
+    if (DB.gallery.length) lbIndex = Math.min(lbIndex, DB.gallery.length - 1);
+    renderLightbox(); await renderGallery();
+  } catch (error) {
+    toast(`Could not remove photo: ${error.message}`);
+  }
 });
 $('#gadminGrid').addEventListener('click', e => {
-  if (e.target.closest('[data-del-gallery]')) return; /* handled by its own handler */
+  if (e.target.closest('[data-del-gallery],[data-edit-gallery]')) return;
   const fig = e.target.closest('[data-view-gallery]');
   if (fig) openLightbox(Number(fig.dataset.viewGallery));
 });
@@ -783,6 +1054,17 @@ window.addEventListener('storage', event => {
     DB.products.splice(0, DB.products.length, ...window.BarakahStore.getProducts());
     DB.orders.splice(0, DB.orders.length, ...window.BarakahStore.getOrders());
     DB.coupons.splice(0, DB.coupons.length, ...window.BarakahStore.getCoupons());
+    const latestSiteContent = window.BarakahStore.getSiteContent();
+    const contentChanged = JSON.stringify(latestSiteContent) !== JSON.stringify(DB.siteContent);
+    if (contentChanged && $('#page-content').classList.contains('active') && contentEditorDirty) {
+      contentEditorConflict = true;
+      toast('Website content changed in another tab. Reopen Website Content before saving.');
+    } else {
+      DB.siteContent = latestSiteContent;
+      if (contentChanged && $('#page-content').classList.contains('active')) renderWebsiteContentEditor();
+    }
+    DB.gallery.splice(0, DB.gallery.length, ...latestSiteContent.gallery);
+    nextGalleryId = Math.max(0, ...DB.gallery.map(item => item.id)) + 1;
     DB.paymentLinks = window.BarakahStore.getPaymentLinks();
     nextProductId = Math.max(0, ...DB.products.map(p => p.id)) + 1;
     renderAll().catch(error => toast(`Could not refresh shared data: ${error.message}`));

@@ -14,6 +14,7 @@ function setLang(lang){
   document.documentElement.lang = lang === 'en' ? 'en' : 'bn';
   btnBn.classList.toggle('active', lang === 'bn');
   btnEn.classList.toggle('active', lang === 'en');
+  if (typeof applyWebsiteContent === 'function') applyWebsiteContent();
   if (typeof refreshAddressOptions === 'function') refreshAddressOptions();
   if (typeof renderProductGrid === 'function') renderProductGrid();
   if (typeof renderCart === 'function') renderCart();
@@ -45,6 +46,134 @@ mobileMenu.addEventListener('click', e => {
   mobileMenu.style.display = 'none';
   burger.setAttribute('aria-expanded', 'false');
 });
+
+/* ---------- Product search and categories ---------- */
+const navSearch = document.getElementById('navSearch');
+const productSearchToggle = document.getElementById('productSearchToggle');
+const productSearchPanel = document.getElementById('productSearchPanel');
+const productSearchInput = document.getElementById('productSearchInput');
+const productSearchSuggestions = document.getElementById('productSearchSuggestions');
+const productCategories = document.getElementById('productCategories');
+const productCategoryLabels = {
+  Dairy:{ bn:'দুগ্ধজাত পণ্য', en:'Dairy' },
+  Poultry:{ bn:'হাঁস-মুরগি', en:'Poultry' },
+  Vegetables:{ bn:'শাকসবজি ও ফল', en:'Vegetables & Fruits' },
+  Livestock:{ bn:'গবাদি পশু', en:'Livestock' },
+  Pantry:{ bn:'খামারের খাবার', en:'Farm Pantry' },
+  Crops:{ bn:'ফসল ও সার', en:'Crops & Fertilizer' }
+};
+let activeProductCategory = 'all';
+let selectedSearchProductId = null;
+function localizedCategory(category){
+  const labels = productCategoryLabels[category];
+  return labels ? labels[activeLang] : category;
+}
+function normalizeSearchText(value){
+  return String(value || '').trim().toLocaleLowerCase();
+}
+function closeProductSearch(){
+  productSearchPanel.hidden = true;
+  productSearchToggle.setAttribute('aria-expanded', 'false');
+  productSearchSuggestions.hidden = true;
+}
+productSearchToggle.addEventListener('click', () => {
+  const open = productSearchPanel.hidden;
+  productSearchPanel.hidden = !open;
+  productSearchToggle.setAttribute('aria-expanded', String(open));
+  if (open) {
+    updateProductSuggestions();
+    productSearchInput.focus();
+  }
+  else productSearchSuggestions.hidden = true;
+});
+productSearchInput.addEventListener('input', () => {
+  selectedSearchProductId = null;
+  renderProductGrid();
+});
+productSearchInput.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeProductSearch();
+    productSearchToggle.focus();
+  } else if (event.key === 'Enter') {
+    event.preventDefault();
+    const firstSuggestion = productSearchSuggestions.querySelector('[data-search-product]');
+    if (firstSuggestion) selectSearchProduct(Number(firstSuggestion.dataset.searchProduct));
+  }
+});
+productSearchSuggestions.addEventListener('click', event => {
+  const productSuggestion = event.target.closest('[data-search-product]');
+  if (productSuggestion) {
+    selectSearchProduct(Number(productSuggestion.dataset.searchProduct));
+    return;
+  }
+  const categorySuggestion = event.target.closest('[data-search-category]');
+  if (categorySuggestion) selectProductCategory(categorySuggestion.dataset.searchCategory);
+});
+productCategories.addEventListener('click', event => {
+  const categoryButton = event.target.closest('[data-product-category]');
+  if (categoryButton) selectProductCategory(categoryButton.dataset.productCategory);
+});
+document.addEventListener('click', event => {
+  if (!navSearch.contains(event.target)) closeProductSearch();
+});
+function selectProductCategory(category){
+  activeProductCategory = category;
+  selectedSearchProductId = null;
+  productSearchInput.value = '';
+  renderProductGrid();
+  closeProductSearch();
+}
+function selectSearchProduct(id){
+  const product = products.find(item => item.id === id);
+  if (!product) return;
+  activeProductCategory = 'all';
+  selectedSearchProductId = id;
+  productSearchInput.value = activeLang === 'en' ? product.en : product.bn;
+  renderProductGrid();
+  closeProductSearch();
+  document.getElementById('products').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function renderProductCategories(){
+  const categories = [...new Set(products.map(product => product.cat))];
+  const allLabel = activeLang === 'en' ? 'All products' : 'সব পণ্য';
+  productCategories.innerHTML = [
+    `<button class="product-category${activeProductCategory === 'all' ? ' active' : ''}" type="button" data-product-category="all" aria-pressed="${activeProductCategory === 'all'}">${allLabel}</button>`,
+    ...categories.map(category => `<button class="product-category${activeProductCategory === category ? ' active' : ''}" type="button" data-product-category="${escapeHtml(category)}" aria-pressed="${activeProductCategory === category}">${escapeHtml(localizedCategory(category))}</button>`)
+  ].join('');
+}
+function updateProductSuggestions(){
+  const query = normalizeSearchText(productSearchInput.value);
+  if (!query) {
+    productSearchSuggestions.hidden = true;
+    productSearchSuggestions.innerHTML = '';
+    return;
+  }
+  const matchingProducts = products
+    .filter(product => [product.bn, product.en, product.cat, localizedCategory(product.cat)].some(value => normalizeSearchText(value).includes(query)))
+    .sort((a, b) => {
+      const aStarts = [a.bn, a.en].some(value => normalizeSearchText(value).startsWith(query));
+      const bStarts = [b.bn, b.en].some(value => normalizeSearchText(value).startsWith(query));
+      return Number(bStarts) - Number(aStarts);
+    })
+    .slice(0, 6);
+  const matchingCategories = [...new Set(products.map(product => product.cat))]
+    .filter(category => [category, localizedCategory(category)].some(value => normalizeSearchText(value).includes(query)));
+  const categorySuggestions = matchingCategories.map(category => `
+    <button class="product-search-suggestion category-suggestion" type="button" role="option" data-search-category="${escapeHtml(category)}">
+      <span class="suggestion-type">${activeLang === 'en' ? 'Category' : 'ক্যাটাগরি'}</span>
+      <strong>${escapeHtml(localizedCategory(category))}</strong>
+    </button>`).join('');
+  const productSuggestions = matchingProducts.map(product => `
+    <button class="product-search-suggestion" type="button" role="option" data-search-product="${product.id}">
+      <span><strong>${escapeHtml(activeLang === 'en' ? product.en : product.bn)}</strong><small>${escapeHtml(localizedCategory(product.cat))}</small></span>
+      <span class="suggestion-arrow" aria-hidden="true">↗</span>
+    </button>`).join('');
+  const noMatches = !categorySuggestions && !productSuggestions
+    ? `<p class="product-search-empty">${activeLang === 'en' ? 'No matching products or categories.' : 'মিল থাকা পণ্য বা ক্যাটাগরি পাওয়া যায়নি।'}</p>`
+    : '';
+  productSearchSuggestions.innerHTML = `${categorySuggestions}${productSuggestions}${noMatches}`;
+  productSearchSuggestions.hidden = false;
+}
 
 /* ---------- Products (rendered from data so BN/EN toggle stays in sync) ---------- */
 const U = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=80`;
@@ -87,6 +216,7 @@ function productsFromSharedStore(){
       id:saved.id,
       bn:saved.name || visual?.bn || saved.en || '',
       en:saved.en || saved.name || '',
+      cat:saved.cat || 'Other',
       bnD:visual?.bnD || 'খামারের তাজা পণ্য',
       enD:visual?.enD || 'Fresh from our farm',
       price:num === null ? 'দাম নিশ্চিত হবে' : `৳ ${new Intl.NumberFormat('bn-BD').format(num)} / ${unitBn}`,
@@ -111,7 +241,16 @@ function renderInquiryProductOptions(){
   if ([...inquiryProductSelect.options].some(option => option.value === selected)) inquiryProductSelect.value = selected;
 }
 function renderProductGrid(){
-  productGrid.innerHTML = products.map(p => `
+  const query = normalizeSearchText(productSearchInput.value);
+  const visibleProducts = products.filter(product => {
+    if (activeProductCategory !== 'all' && product.cat !== activeProductCategory) return false;
+    if (selectedSearchProductId !== null) return product.id === selectedSearchProductId;
+    if (!query) return true;
+    return [product.bn, product.en, product.cat, localizedCategory(product.cat)]
+      .some(value => normalizeSearchText(value).includes(query));
+  });
+  renderProductCategories();
+  productGrid.innerHTML = visibleProducts.length ? visibleProducts.map(p => `
   <article class="product-card" data-product="${p.id}">
     <div class="product-icon"><svg viewBox="0 0 84 84" width="52" height="52" aria-hidden="true">${p.icon}</svg>${p.img ? `<img class="pimg" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.en)}" loading="lazy">` : ''}</div>
     <h3>${escapeHtml(activeLang === 'en' ? p.en : p.bn)}</h3>
@@ -121,7 +260,8 @@ function renderProductGrid(){
       <button class="card-order" type="button" data-order-product="${p.id}"><span class="card-action-icon" aria-hidden="true">✓</span><span data-en="Buy now" data-bn="এখনই কিনুন">${activeLang === 'en' ? 'Buy now' : 'এখনই কিনুন'}</span></button>
       <button class="card-add" type="button" data-add-product="${p.id}"><span class="card-action-icon" aria-hidden="true">＋</span><span data-en="Add to cart" data-bn="কার্টে যোগ">${activeLang === 'en' ? 'Add to cart' : 'কার্টে যোগ'}</span></button>
     </div>
-  </article>`).join('');
+  </article>`).join('') : `<p class="product-search-empty product-grid-empty">${activeLang === 'en' ? 'No products found. Try another name or category.' : 'কোনো পণ্য পাওয়া যায়নি। অন্য নাম বা ক্যাটাগরি দিয়ে খুঁজুন।'}</p>`;
+  updateProductSuggestions();
   renderInquiryProductOptions();
 }
 renderProductGrid();
@@ -129,45 +269,138 @@ productGrid.addEventListener('error', event => {
   if (event.target instanceof HTMLImageElement && event.target.classList.contains('pimg')) event.target.remove();
 }, true);
 
-/* ---------- Services ---------- */
-const services = [
-  { bn:'পশু বিক্রয় ও কুরবানি', en:'Livestock Sales &amp; Qurbani', bnD:'সুস্থ গরুর বাছুর, গাভী ও কুরবানির পশু সরাসরি খামার থেকে।', enD:'Healthy calves, milch cows and Qurbani animals direct from the farm.' },
-  { bn:'দুগ্ধ খামার পরামর্শ', en:'Dairy Farm Consulting', bnD:'ছোট আকারের দুগ্ধ খামার গড়ে তোলায় পরামর্শ ও প্রশিক্ষণ।', enD:'Guidance and hands-on training to set up small dairy farms.' },
-  { bn:'কৃত্রিম প্রজনন সেবা', en:'Artificial Insemination', bnD:'নিবন্ধিত টেকনিশিয়ানের মাধ্যমে প্রজনন সেবা।', enD:'Breeding services by a registered technician.' },
-  { bn:'জৈব সার সরবরাহ', en:'Organic Fertilizer Supply', bnD:'বাগান ও কৃষি জমির জন্য ভার্মি ও গোবর সার পাইকারি।', enD:'Bulk vermicompost and cow-dung fertilizer for gardens and fields.' },
-  { bn:'পোলট্রি পরামর্শ', en:'Poultry Advice', bnD:'দেশি মুরগি পালনের শুরু থেকে বাজারজাত পর্যন্ত পরামর্শ।', enD:'From raising country chickens to marketing them.' },
-  { bn:'খামার ভ্রমণ', en:'Farm Visits', bnD:'স্কুল-কলেজ দল ও আগ্রহী ক্রেতাদের জন্য নির্ধারিত খামার ভ্রমণ।', enD:'Scheduled visits for school groups and interested buyers.' }
-];
-const serviceGrid = document.getElementById('serviceGrid');
-serviceGrid.innerHTML = services.map((s, i) => `
-  <div class="service-item">
-    <div class="service-num">${String(i + 1).padStart(2, '0')}</div>
-    <h3 data-en="${s.en}" data-bn="${s.bn}">${s.bn}</h3>
-    <p data-en="${s.enD}" data-bn="${s.bnD}">${s.bnD}</p>
-  </div>`).join('');
-
-/* ---------- Gallery (CSS-art placeholders, swap with real photos) ---------- */
-const tiles = [
-  { cls:'g1', bn:'দুগ্ধ খামারের সকাল', en:'Morning at the dairy', img:U('1500595046743-cd271d694d30'), art:'<circle cx="30" cy="38" r="22" fill="#D9A62E" opacity=".8"/><rect x="8" y="62" width="34" height="26" fill="#B5442C"/><path d="M4 62 L25 40 L46 62 Z" fill="#8A3220"/>' },
-  { cls:'g2', bn:'দেশি মুরগি', en:'Country chickens', img:U('1548550023-2bdb3c5beed7'), art:'<circle cx="50" cy="55" r="26" fill="#F5EFDA" opacity=".35"/>' },
-  { cls:'g3', bn:'অর্গানিক বাগান', en:'Organic garden', img:U('1416879595882-3373a0480b5b'), art:'<circle cx="50" cy="45" r="30" fill="#7FB069" opacity=".5"/>' },
-  { cls:'g4', bn:'সোমনিয়পাড় খামার, ড্রোন ভিউ', en:'Somoniya Para farm, aerial view', img:U('1500382017468-9049fed747ef'), art:'<rect x="10" y="22" width="80" height="52" rx="6" fill="none" stroke="#F5EFDA" stroke-width="2.5" opacity=".7"/>' },
-  { cls:'g5', bn:'খামারের ডিম', en:'Fresh farm eggs', img:U('1582722872445-44dc5f7e3c3f'), art:'<ellipse cx="50" cy="55" rx="22" ry="32" fill="#FDFBF2" opacity=".45"/>' },
-  { cls:'g6', bn:'গোয়াল ঘর', en:'The cattle shed', img:U('1625246333195-78d4f61ad8dc'), art:'<path d="M20 65 L50 30 L80 65 Z" fill="#D9A62E" opacity=".55"/>' },
-  { cls:'g7', bn:'ধান ক্ষেত', en:'The paddy field', img:U('1464226184884-fa280b87c399'), art:'<path d="M0 70 Q25 58 50 70 T100 70 V100 H0 Z" fill="#D9A62E" opacity=".5"/><circle cx="78" cy="24" r="12" fill="#F5EFDA" opacity=".8"/>' },
-  { cls:'g8', bn:'দুধ দোহনের সময়', en:'Milking time', img:U('1570042225831-d98fa7577f1e'), art:'<ellipse cx="50" cy="62" rx="30" ry="18" fill="#FDFBF2" opacity=".4"/><circle cx="30" cy="34" r="10" fill="#F5EFDA" opacity=".5"/>' },
-  { cls:'g9', bn:'পশু মেলায় আমাদের গরু', en:'Our cattle at the fair', img:U('1527153857715-3908f2bae5e8'), art:'<rect x="14" y="30" width="30" height="30" fill="#B5442C" opacity=".7"/><rect x="56" y="30" width="30" height="30" fill="#2E6B45" opacity=".7"/>' }
-];
+/* ---------- Storefront content ---------- */
 const galleryGrid = document.getElementById('galleryGrid');
-galleryGrid.innerHTML = tiles.map(t => `
-  <div class="gtile ${t.cls}" role="img" aria-label="${t.en}">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${t.art}</svg>
-    <img class="gimg" src="${t.img}" alt="${t.en}" loading="lazy">
-    <span class="cap" data-en="${t.en}" data-bn="${t.bn}">${t.bn}</span>
-  </div>`).join('');
 galleryGrid.addEventListener('error', event => {
   if (event.target instanceof HTMLImageElement && event.target.classList.contains('gimg')) event.target.remove();
 }, true);
+
+/* ---------- Editable storefront content ---------- */
+let websiteContent = window.BarakahStore.getSiteContent();
+function setBilingualContent(element, values){
+  if (!element || !values) return;
+  const bn = String(values.bn || '');
+  const en = String(values.en || '');
+  element.dataset.bn = escapeHtml(bn);
+  element.dataset.en = escapeHtml(en);
+  element.textContent = activeLang === 'en' ? en : bn;
+}
+function setHeroTitle(values){
+  const element = document.getElementById('heroTitle');
+  const bn = String(values.bn || '');
+  const en = String(values.en || '');
+  element.dataset.bn = escapeHtml(bn).replace('খামার', '<span class="accent">খামার</span>');
+  element.dataset.en = escapeHtml(en);
+  element.innerHTML = activeLang === 'en' ? element.dataset.en : element.dataset.bn;
+}
+function renderServices(){
+  const { services } = websiteContent;
+  setBilingualContent(document.getElementById('servicesSectionTitle'), services.title);
+  setBilingualContent(document.getElementById('servicesSectionIntro'), services.intro);
+  document.getElementById('serviceGrid').innerHTML = services.items.map((service, index) => `
+    <div class="service-item">
+      <div class="service-num">${String(index + 1).padStart(2, '0')}</div>
+      <h3 data-en="${escapeHtml(service.en)}" data-bn="${escapeHtml(service.bn)}">${escapeHtml(activeLang === 'en' ? service.en : service.bn)}</h3>
+      <p data-en="${escapeHtml(service.enD)}" data-bn="${escapeHtml(service.bnD)}">${escapeHtml(activeLang === 'en' ? service.enD : service.bnD)}</p>
+    </div>`).join('');
+}
+const galleryArt = {
+  g1:'<circle cx="30" cy="38" r="22" fill="#D9A62E" opacity=".8"/><rect x="8" y="62" width="34" height="26" fill="#B5442C"/><path d="M4 62 L25 40 L46 62 Z" fill="#8A3220"/>',
+  g2:'<circle cx="50" cy="55" r="26" fill="#F5EFDA" opacity=".35"/>',
+  g3:'<circle cx="50" cy="45" r="30" fill="#7FB069" opacity=".5"/>',
+  g4:'<rect x="10" y="22" width="80" height="52" rx="6" fill="none" stroke="#F5EFDA" stroke-width="2.5" opacity=".7"/>',
+  g5:'<ellipse cx="50" cy="55" rx="22" ry="32" fill="#FDFBF2" opacity=".45"/>',
+  g6:'<path d="M20 65 L50 30 L80 65 Z" fill="#D9A62E" opacity=".55"/>',
+  g7:'<path d="M0 70 Q25 58 50 70 T100 70 V100 H0 Z" fill="#D9A62E" opacity=".5"/><circle cx="78" cy="24" r="12" fill="#F5EFDA" opacity=".8"/>',
+  g8:'<ellipse cx="50" cy="62" rx="30" ry="18" fill="#FDFBF2" opacity=".4"/><circle cx="30" cy="34" r="10" fill="#F5EFDA" opacity=".5"/>',
+  g9:'<rect x="14" y="30" width="30" height="30" fill="#B5442C" opacity=".7"/><rect x="56" y="30" width="30" height="30" fill="#2E6B45" opacity=".7"/>'
+};
+function renderGalleryContent(){
+  setBilingualContent(document.getElementById('gallerySectionTitle'), websiteContent.gallerySection.title);
+  setBilingualContent(document.getElementById('gallerySectionIntro'), websiteContent.gallerySection.intro);
+  galleryGrid.innerHTML = websiteContent.gallery.map(photo => {
+    const cls = /^g[1-9]$/.test(photo.cls) ? photo.cls : 'gExtra';
+    const caption = activeLang === 'en' ? photo.en : photo.bn;
+    return `<div class="gtile ${cls}" role="img" aria-label="${escapeHtml(photo.en)}">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${galleryArt[cls] || ''}</svg>
+      <img class="gimg" src="${escapeHtml(photo.image)}" alt="${escapeHtml(photo.en)}" loading="lazy">
+      <span class="cap" data-en="${escapeHtml(photo.en)}" data-bn="${escapeHtml(photo.bn)}">${escapeHtml(caption)}</span>
+    </div>`;
+  }).join('');
+}
+function applyWebsiteContent(){
+  websiteContent = window.BarakahStore.getSiteContent();
+  const { hero, productsSection, story, contact, branding } = websiteContent;
+  setHeroTitle(hero.title);
+  setBilingualContent(document.getElementById('heroDescription'), hero.description);
+  setBilingualContent(document.getElementById('heroCallLabel'), hero.callLabel);
+  setBilingualContent(document.getElementById('heroWhatsAppLabel'), hero.whatsappLabel);
+  document.getElementById('heroStats').innerHTML = hero.stats.map(stat => `
+    <div class="hstat"><b>${escapeHtml(stat.value)}</b><span data-en="${escapeHtml(stat.en)}" data-bn="${escapeHtml(stat.bn)}">${escapeHtml(activeLang === 'en' ? stat.en : stat.bn)}</span></div>`).join('');
+  setBilingualContent(document.getElementById('productsSectionTitle'), productsSection.title);
+  setBilingualContent(document.getElementById('productsSectionIntro'), productsSection.intro);
+  renderServices();
+  document.getElementById('storyYear').textContent = story.year;
+  setBilingualContent(document.getElementById('storyTagline'), story.tagline);
+  setBilingualContent(document.getElementById('storyTitle'), story.title);
+  setBilingualContent(document.getElementById('storyDescription'), story.description);
+  document.getElementById('storyPoints').innerHTML = story.points.map(point => `
+    <li><span class="check">✓</span><span data-en="${escapeHtml(point.en)}" data-bn="${escapeHtml(point.bn)}">${escapeHtml(activeLang === 'en' ? point.en : point.bn)}</span></li>`).join('');
+  setBilingualContent(document.getElementById('contactSectionTitle'), contact.title);
+  setBilingualContent(document.getElementById('contactSectionIntro'), contact.intro);
+  setBilingualContent(document.getElementById('contactFormTitle'), contact.formTitle);
+  setBilingualContent(document.getElementById('contactNameLabel'), contact.nameLabel);
+  setBilingualContent(document.getElementById('contactPhoneLabel'), contact.phoneLabel);
+  setBilingualContent(document.getElementById('contactProductLabel'), contact.productLabel);
+  setBilingualContent(document.getElementById('contactMessageLabel'), contact.messageLabel);
+  setBilingualContent(document.getElementById('contactSubmitLabel'), contact.submitLabel);
+  setBilingualContent(document.getElementById('formErr'), contact.errorMessage);
+  setBilingualContent(document.getElementById('inquirySuccessMessage'), contact.successMessage);
+  const phoneDigits = contact.phone.replace(/\D/g, '');
+  const internationalPhone = phoneDigits.startsWith('880') ? phoneDigits
+    : phoneDigits.startsWith('0') || phoneDigits.length === 11 ? `88${phoneDigits}` : phoneDigits;
+  const whatsappNumber = internationalPhone;
+  const phoneHref = phoneDigits ? `tel:+${internationalPhone}` : '';
+  const whatsappHref = phoneDigits ? `https://wa.me/${whatsappNumber}` : '';
+  ['topbarPhoneLink','heroCallLink','contactPhoneLink','footerPhoneLink'].forEach(id => document.getElementById(id).href = phoneHref);
+  ['topbarWhatsAppLink','heroWhatsAppLink','contactWhatsAppLink','footerWhatsAppLink','floatingWhatsAppLink'].forEach(id => document.getElementById(id).href = whatsappHref);
+  ['topbarPhone','contactPhoneValue','contactWhatsAppValue','footerPhoneValue','footerWhatsAppValue'].forEach(id => document.getElementById(id).textContent = contact.phone);
+  [['fPhone',contact.phonePlaceholder],['fName',contact.namePlaceholder],['fMsg',contact.messagePlaceholder]].forEach(([id,placeholder]) => {
+    const input = document.getElementById(id);
+    input.placeholder = placeholder[activeLang];
+    input.dataset.bnPh = placeholder.bn;
+    input.dataset.enPh = placeholder.en;
+  });
+  document.getElementById('contactEmailLink').href = `mailto:${contact.email}`;
+  document.getElementById('footerEmailLink').href = `mailto:${contact.email}`;
+  ['contactEmailValue','footerEmailValue'].forEach(id => document.getElementById(id).textContent = contact.email);
+  setBilingualContent(document.getElementById('topbarAddress'), contact.address);
+  setBilingualContent(document.getElementById('contactAddressValue'), contact.address);
+  setBilingualContent(document.getElementById('footerAddressValue'), contact.address);
+  setBilingualContent(document.getElementById('contactHoursValue'), contact.hours);
+  setBilingualContent(document.getElementById('footerHoursValue'), contact.hours);
+  setBilingualContent(document.getElementById('contactPhoneCaption'), contact.phoneCaption);
+  setBilingualContent(document.getElementById('footerPhoneCaption'), contact.phoneCaption);
+  setBilingualContent(document.getElementById('contactEmailCaption'), contact.emailCaption);
+  setBilingualContent(document.getElementById('footerEmailCaption'), contact.emailCaption);
+  setBilingualContent(document.getElementById('contactAddressCaption'), contact.addressCaption);
+  setBilingualContent(document.getElementById('footerAddressCaption'), contact.addressCaption);
+  setBilingualContent(document.getElementById('contactHoursCaption'), contact.hoursCaption);
+  setBilingualContent(document.getElementById('footerHoursCaption'), contact.hoursCaption);
+  setBilingualContent(document.getElementById('brandNameBn'), branding.name);
+  document.getElementById('brandNameEn').textContent = branding.name.en.toUpperCase();
+  document.getElementById('brandLogo').alt = `${branding.name.en} logo`;
+  document.getElementById('footerLogo').alt = `${branding.name.en} logo`;
+  setBilingualContent(document.getElementById('footerBrandName'), branding.name);
+  setBilingualContent(document.getElementById('footerTagline'), branding.tagline);
+  setBilingualContent(document.getElementById('footerCopyright'), branding.copyright);
+  ['brandLogo','footerLogo'].forEach(id => document.getElementById(id).src = branding.logo || 'barakah-logo-profile-circle.png');
+  document.getElementById('footerFacebookLink').href = branding.social.facebook;
+  document.getElementById('footerInstagramLink').href = branding.social.instagram;
+  document.getElementById('footerYoutubeLink').href = branding.social.youtube;
+  renderGalleryContent();
+}
+applyWebsiteContent();
 
 /* ---------- Product ordering and cart ---------- */
 const CART_KEY = 'barakahAgroCartV2';
@@ -1053,6 +1286,7 @@ cartCheckout.addEventListener('submit', event => {
 window.addEventListener('storage', event => {
   if (event.key === window.BarakahStore.key) {
     try {
+      applyWebsiteContent();
       if (appliedCoupon) {
         appliedCoupon = findActiveCoupon(appliedCoupon.code);
         if (!appliedCoupon) setCouponMessage(tr('এই কুপনটি আর চালু নেই।', 'This coupon is no longer active.'), true);
