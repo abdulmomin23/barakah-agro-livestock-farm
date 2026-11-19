@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Barakah Agro — Farm Admin Panel</title>
+<meta name="description" content="Admin dashboard for Barakah Agro and Livestock Farm: manage products, orders, gallery and view farm performance." />
+<link rel="icon" type="image/png" href="barakah-logo-profile.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Hind+Siliguri:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="frontend/css/barakah-agro-admin.css">
+</head>
+<body>
+
+<!-- ============ LOGIN GATE ============ -->
+<div class="login-screen" id="loginScreen">
+  <form class="login-card" id="loginForm">
+    <img class="brand-mark" src="barakah-logo-transparent.png" alt="Barakah Agro and Livestock Farm logo" width="96" height="96" />
+    <h1>Barakah Agro<br>&amp; Livestock Farm</h1>
+    <p class="sub">বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম · Admin Panel</p>
+    <label for="loginUser">Username</label>
+    <input id="loginUser" autocomplete="username" placeholder="admin" required>
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" required>
+    <button type="submit" class="login-btn">Sign in to dashboard</button>
+    <p class="login-note">Demo build — enter any username and password.</p>
+  </form>
+</div>
+
+<div class="overlay" id="sidebarOverlay"></div>
+
+<div class="app" id="app" aria-hidden="true">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+    <a class="side-brand" href="#">
+      <img class="side-brand-logo" src="barakah-logo-transparent.png" alt="" width="46" height="46" />
+      <span><b>Barakah Agro<br>&amp; Livestock Farm</b><small>ADMIN PANEL</small></span>
+    </a>
+    <nav class="side-nav" aria-label="Sections">
+      <div class="side-label">Overview</div>
+      <button class="side-link active" data-page="page-dashboard"><span class="ico">📊</span>Dashboard</button>
+      <div class="side-label">Farm Management</div>
+      <button class="side-link" data-page="page-products"><span class="ico">🧺</span>Products &amp; Stock</button>
+      <button class="side-link" data-page="page-orders"><span class="ico">🧾</span>Orders</button>
+      <button class="side-link" data-page="page-messages"><span class="ico">💬</span>Customer Messages <span class="message-count" id="messageUnreadCount" hidden>0</span></button>
+      <button class="side-link" data-page="page-coupons"><span class="ico">🎟️</span>Coupons &amp; Payments</button>
+      <button class="side-link" data-page="page-gallery"><span class="ico">🖼️</span>Gallery</button>
+      <div class="side-label">Account</div>
+      <button class="side-link" id="logoutBtn"><span class="ico">🚪</span>Log out</button>
+    </nav>
+    <div class="side-foot">Barakah Agro &amp; Livestock Farm<br>Charigram, Sadar, Dhaka<br><a href="barakah-agro-landing.html">← View public website</a></div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-right">
+        <span class="pill-date" id="todayDate"></span>
+        <div class="avatar" title="Farm Manager">FM</div>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- ============ PAGE: DASHBOARD ============ -->
+      <section class="page active" id="page-dashboard" aria-label="Dashboard">
+        <div class="page-head">
+          <div><h1>Farm Dashboard</h1><p>আজকের খামারের অবস্থা এক নজরে — today's farm at a glance</p></div>
+          <button class="btn btn-gold" id="quickAddProduct">+ Quick add product</button>
+        </div>
+
+        <div class="stat-grid" id="statGrid"></div>
+
+        <div class="dash-cols">
+          <div class="panel">
+            <div class="panel-head"><h2>Sales — last 30 days</h2><span class="pill-date">Nov 2026</span></div>
+            <div class="chart-box"><canvas id="salesChart" role="img" aria-label="Line chart of daily sales for the last 30 days"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Low stock alerts</h2></div>
+            <div id="lowStockList"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Recent orders</h2><button class="btn btn-ghost" data-goto="page-orders">View all →</button></div>
+          <div class="table-scroll"><table><thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="recentOrdersBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE: PRODUCTS ============ -->
+      <section class="page" id="page-products" aria-label="Products and stock">
+        <div class="page-head">
+          <div><h1>Products &amp; Stock</h1><p>Add, edit and restock what the farm sells</p></div>
+          <button class="btn btn-green" id="addProductBtn">+ Add product</button>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <input class="search-input search-input-grow" id="productSearch" placeholder="Search products…" aria-label="Search products">
+            <select class="filter" id="stockFilter" aria-label="Filter by stock"><option value="all">All stock</option><option value="low">Low stock only</option><option value="ok">In stock</option></select>
+          </div>
+          <div class="table-scroll"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productTableBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE: COUPONS & PAYMENTS ============ -->
+      <section class="page" id="page-coupons" aria-label="Coupons and payment settings">
+        <div class="page-head">
+          <div><h1>Coupons &amp; Payments</h1><p>Manage checkout discounts and the mobile-payment destinations used by the storefront</p></div>
+          <button class="btn btn-green" id="addCouponBtn">+ Add coupon</button>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Discount coupons</h2></div>
+          <div class="table-scroll"><table><thead><tr><th>Code</th><th>Discount</th><th>Status</th><th>Actions</th></tr></thead><tbody id="couponTableBody"></tbody></table></div>
+        </div>
+        <form class="panel" id="paymentLinksForm">
+          <div class="panel-head"><h2>Mobile-payment destinations</h2></div>
+          <p class="payment-link-help">Add a provider checkout URL or HTTPS app link. Use an approved merchant link; do not enter API secrets. Optional URL placeholders: <code>{amount}</code>, <code>{orderId}</code>, <code>{phone}</code>, <code>{plan}</code>.</p>
+          <div class="form-grid payment-link-grid">
+            <div class="field full"><label for="bkashPaymentLink">bKash checkout URL</label><input id="bkashPaymentLink" type="text" inputmode="url" placeholder="https://…"></div>
+            <div class="field full"><label for="nagadPaymentLink">Nagad checkout URL</label><input id="nagadPaymentLink" type="text" inputmode="url" placeholder="https://…"></div>
+            <div class="field full"><label for="rocketPaymentLink">Rocket checkout URL</label><input id="rocketPaymentLink" type="text" inputmode="url" placeholder="https://…"></div>
+          </div>
+          <p class="payment-link-help">The customer order is saved before redirect. Payment still needs to be verified in the provider account; this local prototype has no gateway callback.</p>
+          <button class="btn btn-gold" type="submit">Save payment destinations</button>
+        </form>
+      </section>
+
+      <!-- ============ PAGE: ORDERS ============ -->
+      <section class="page" id="page-orders" aria-label="Orders">
+        <div class="page-head">
+          <div><h1>Orders</h1><p>Customer orders placed through the website checkout</p></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div class="chip-row" id="orderChips">
+              <button class="chip active" data-status="all">All</button>
+              <button class="chip" data-status="pending">Pending</button>
+              <button class="chip" data-status="confirmed">Confirmed</button>
+              <button class="chip" data-status="delivered">Delivered</button>
+              <button class="chip" data-status="cancelled">Cancelled</button>
+            </div>
+            <input class="search-input search-input-wide" id="orderSearch" placeholder="Search customer or item…" aria-label="Search orders">
+          </div>
+          <div class="table-scroll"><table><thead><tr><th>#</th><th>Customer</th><th>Phone</th><th>Items</th><th>Amount</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="orderTableBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE: CUSTOMER MESSAGES ============ -->
+      <section class="page" id="page-messages" aria-label="Customer messages">
+        <div class="page-head">
+          <div><h1>Customer Messages</h1><p>Review and track inquiries sent from the public website</p></div>
+          <span class="message-summary" id="messageSummary" aria-live="polite"></span>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div class="chip-row" id="inquiryChips">
+              <button class="chip active" data-inquiry-status="all">All</button>
+              <button class="chip" data-inquiry-status="unread">Unread</button>
+              <button class="chip" data-inquiry-status="read">Read</button>
+              <button class="chip" data-inquiry-status="processing">In progress</button>
+              <button class="chip" data-inquiry-status="solved">Resolved</button>
+            </div>
+            <input class="search-input search-input-wide" id="inquirySearch" placeholder="Search name, phone or message…" aria-label="Search customer messages">
+          </div>
+          <div class="inquiry-list" id="inquiryList"></div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE: GALLERY ============ -->
+      <section class="page" id="page-gallery" aria-label="Gallery manager">
+        <div class="page-head">
+          <div><h1>Gallery</h1><p>Photos shown in the “Glimpses of the farm” section of the website</p></div>
+          <button class="btn btn-green" id="addGalleryBtn">+ Add photo</button>
+        </div>
+        <div class="panel">
+          <div class="gadmin-grid" id="gadminGrid"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ PRODUCT MODAL ============ -->
+<div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="productModalTitle">Add product</h3><button class="icon-btn" data-close-modal aria-label="Close">✕</button></div>
+    <form id="productForm">
+      <div class="modal-body">
+        <input type="hidden" id="pId">
+        <div class="form-grid">
+          <div class="field full"><label for="pName">Product name *</label><input id="pName" required placeholder="e.g. খাঁটি গরুর দুধ"></div>
+          <div class="field full"><label for="pNameEn">English name</label><input id="pNameEn" placeholder="e.g. Fresh cow's milk"></div>
+          <div class="field full">
+            <label for="pImageFile">Product photo</label>
+            <input id="pImageFile" class="file-input" type="file" accept="image/*">
+            <div class="product-image-preview" id="pImagePreview" hidden>
+              <img id="pImagePreviewImg" alt="Product image preview">
+              <button class="btn btn-ghost" type="button" id="pImageClear">Remove photo</button>
+            </div>
+          </div>
+          <div class="field"><label for="pCategory">Category</label>
+            <select id="pCategory"><option>Dairy</option><option>Poultry</option><option>Vegetables</option><option>Livestock</option><option>Pantry</option><option>Crops</option></select></div>
+          <div class="field"><label for="pUnit">Unit</label><input id="pUnit" placeholder="litre / kg / pc"></div>
+          <div class="field"><label for="pPrice">Price (৳) *</label><input id="pPrice" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="pStock">Stock qty *</label><input id="pStock" type="number" min="0" step="1" required></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close-modal>Cancel</button><button type="submit" class="btn btn-gold">Save product</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ COUPON MODAL ============ -->
+<div class="modal-backdrop" id="couponModal" role="dialog" aria-modal="true" aria-labelledby="couponModalTitle">
+  <div class="modal modal-confirm">
+    <div class="modal-head"><h3 id="couponModalTitle">Add coupon</h3><button class="icon-btn" data-close-modal aria-label="Close">✕</button></div>
+    <form id="couponForm">
+      <div class="modal-body">
+        <input type="hidden" id="couponId">
+        <div class="form-grid">
+          <div class="field full"><label for="couponCode">Coupon code *</label><input id="couponCode" required maxlength="40" autocomplete="off" placeholder="e.g. EID10"></div>
+          <div class="field"><label for="couponType">Discount type</label><select id="couponType"><option value="percent">Percentage (%)</option><option value="fixed">Fixed amount (৳)</option></select></div>
+          <div class="field"><label for="couponValue">Discount value *</label><input id="couponValue" type="number" min="0.01" step="0.01" required></div>
+          <label class="coupon-active-option"><input id="couponActive" type="checkbox" checked><span>Coupon is active</span></label>
+        </div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close-modal>Cancel</button><button type="submit" class="btn btn-gold">Save coupon</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ ORDER DETAIL MODAL ============ -->
+<div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="orderModalTitle">Order details</h3><button class="icon-btn" data-close-modal aria-label="Close">✕</button></div>
+    <div class="modal-body" id="orderModalBody"></div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close-modal>Close</button><button type="button" class="btn btn-gold print-label-button" id="printShippingLabelBtn">⬇ Print label / Save PDF</button><button type="button" class="btn btn-green" id="advanceOrderBtn">Advance status →</button></div>
+  </div>
+</div>
+<section id="shippingLabelPrintDocument" class="print-document" aria-hidden="true"></section>
+
+<!-- ============ GALLERY MODAL ============ -->
+<div class="modal-backdrop" id="galleryModal" role="dialog" aria-modal="true" aria-labelledby="galleryModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="galleryModalTitle">Add photo</h3><button class="icon-btn" data-close-modal aria-label="Close">✕</button></div>
+    <form id="galleryForm">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field full"><label for="gUrl">Image URL</label><input id="gUrl" type="url" placeholder="https://…"></div>
+          <div class="or-divider" role="separator"><span>or</span></div>
+          <div class="field full">
+            <label for="gFile">Upload from device <span class="muted-regular">(one or many)</span></label>
+            <input id="gFile" type="file" accept="image/*" multiple class="file-input">
+            <div class="file-preview" id="gFilePreview" hidden>
+              <div class="file-preview-list" id="gFilePreviewList"></div>
+              <button type="button" class="icon-btn" id="gFileClear" aria-label="Remove selected photos">✕</button>
+            </div>
+          </div>
+          <div class="field full"><label for="gCaption">Caption <span class="muted-regular">(optional for uploads — filename is used)</span></label><input id="gCaption" placeholder="e.g. দুগ্ধ খামারের সকাল"></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close-modal>Cancel</button><button type="submit" class="btn btn-gold">Add photo</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <div class="lb-counter" id="lbCounter">1 / 1</div>
+  <div class="lb-top">
+    <button class="lb-btn" id="lbEdit" aria-label="Edit caption" title="Edit caption">✏️</button>
+    <button class="lb-btn" id="lbDelete" aria-label="Delete photo" title="Delete photo">🗑️</button>
+    <button class="lb-btn" id="lbClose" aria-label="Close viewer" title="Close (Esc)">✕</button>
+  </div>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">&#8249;</button>
+  <figure class="lb-stage">
+    <img id="lbImg" alt="">
+    <figcaption class="lb-cap">
+      <span id="lbCaption"></span>
+      <input id="lbCaptionInput" class="lb-cap-input" type="text" maxlength="160" aria-label="Photo caption" hidden>
+    </figcaption>
+  </figure>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Next photo">&#8250;</button>
+</div>
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+  <div class="modal modal-confirm">
+    <div class="modal-head"><h3 id="confirmModalTitle">Are you sure?</h3><button class="icon-btn" data-close-modal aria-label="Close">✕</button></div>
+    <div class="modal-body"><p class="confirm-text" id="confirmModalText"></p></div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close-modal>Cancel</button><button type="button" class="btn btn-red" id="confirmModalOk">Delete</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="frontend/js/barakah-shared-store.js"></script>
+
+<script src="frontend/js/barakah-agro-admin.js"></script>
+</body>
+</html>

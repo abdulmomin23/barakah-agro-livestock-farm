@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম | Barakah Agro & Livestock Farm</title>
+<meta name="description" content="খাঁটি দুধ, জৈব শাকসবজি, দেশি মুরগি ও খামারি গরু — বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম থেকে সরাসরি খামার থেকে আপনার ঘরে। Pure milk, organic vegetables, country chicken and cattle — direct from our farm to your home." />
+<link rel="icon" type="image/png" href="barakah-logo-profile.png" />
+<link rel="apple-touch-icon" href="barakah-logo-profile.png" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম | Barakah Agro &amp; Livestock Farm" />
+<meta property="og:description" content="খাঁটি দুধ, জৈব শাকসবজি, দেশি মুরগি ও খামারি গরু — সরাসরি খামার থেকে আপনার ঘরে। Pure milk, organic vegetables, country chicken and cattle, direct from our farm to your home." />
+<meta property="og:image" content="barakah-logo-profile.png" />
+<meta property="og:image:width" content="1024" />
+<meta property="og:image:height" content="1024" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="frontend/css/barakah-agro-landing.css">
+</head>
+<body>
+
+<!-- Top contact strip -->
+<div class="topbar">
+  <div class="container">
+    <a href="tel:+8801631471516">📞 <span data-en="+88 01631471516" data-bn="+88 01631471516">+88 01631471516</span></a>
+    <span class="hide-sm">📍 <span data-en="Somoniya Para, Haluaghat, Mymensingh" data-bn="সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ">সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ</span></span>
+    <a href="https://wa.me/8801631471516" class="hide-sm">💬 <span data-en="WhatsApp order" data-bn="হোয়াটসঅ্যাপে অর্ডার করুন">হোয়াটসঅ্যাপে অর্ডার করুন</span></a>
+  </div>
+</div>
+
+<!-- Nav -->
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="#home" aria-label="Barakah Agro and Livestock Farm">
+      <img class="brand-mark" src="barakah-logo-profile-circle.png" alt="Barakah Agro and Livestock Farm logo" width="56" height="56" />
+      <span class="brand-name">বারাকাহ এগ্রো <span class="latin">&</span> লাইভস্টক ফার্ম<small>BARAKAH AGRO &amp; LIVESTOCK FARM</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <ul class="nav-links">
+        <li><a href="#products" data-en="Products" data-bn="পণ্যসমূহ">পণ্যসমূহ</a></li>
+        <li><a href="#services" data-en="Services" data-bn="সেবাসমূহ">সেবাসমূহ</a></li>
+        <li><a href="#story" data-en="Our Story" data-bn="আমাদের গল্প">আমাদের গল্প</a></li>
+        <li><a href="#gallery" data-en="Gallery" data-bn="গ্যালারি">গ্যালারি</a></li>
+        <li><a href="#contact" data-en="Contact" data-bn="যোগাযোগ">যোগাযোগ</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <div class="notification-control">
+        <button class="notification-btn" id="orderNotificationsBtn" type="button" aria-label="Order notifications" aria-haspopup="true" aria-expanded="false" aria-controls="orderNotificationPanel">
+          <span aria-hidden="true">🔔</span><span class="notification-badge" id="orderNotificationBadge" hidden>0</span>
+        </button>
+        <div class="notification-panel" id="orderNotificationPanel" role="region" aria-label="Order notifications" hidden>
+          <div class="notification-panel-head">
+            <strong data-en="Order updates" data-bn="অর্ডার আপডেট">অর্ডার আপডেট</strong>
+            <button class="notification-close" id="orderNotificationClose" type="button" aria-label="Close notifications">×</button>
+          </div>
+          <div class="notification-list" id="orderNotificationList"></div>
+        </div>
+      </div>
+      <button class="cart-btn" id="cartOpenBtn" type="button" aria-label="কার্ট দেখুন / View cart">
+        <span class="cart-ico" aria-hidden="true">🛒</span><span class="cart-txt" data-en="Cart" data-bn="কার্ট">কার্ট</span>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+      <a class="nav-login" href="barakah-agro-admin.html" data-en="Login" data-bn="লগইন">লগইন</a>
+      <div class="lang-toggle" role="group" aria-label="Language / ভাষা">
+        <button id="btnBn" class="active" type="button">বাংলা</button>
+        <button id="btnEn" type="button">EN</button>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="container">
+      <a href="#products" data-en="Products" data-bn="পণ্যসমূহ">পণ্যসমূহ</a>
+      <a href="#services" data-en="Services" data-bn="সেবাসমূহ">সেবাসমূহ</a>
+      <a href="#story" data-en="Our Story" data-bn="আমাদের গল্প">আমাদের গল্প</a>
+      <a href="#gallery" data-en="Gallery" data-bn="গ্যালারি">গ্যালারি</a>
+      <a href="#contact" data-en="Contact" data-bn="যোগাযোগ">যোগাযোগ</a>
+      <a href="barakah-agro-admin.html" data-en="Login" data-bn="লগইন">লগইন</a>
+    </div>
+  </div>
+</header>
+
+<main id="home">
+<!-- Hero -->
+<div class="hero">
+  <div class="container">
+    <div>
+      <span class="hero-kicker">🌱 <span data-en="100% farm-fresh, no middlemen" data-bn="১০০% খামারের তাজা পণ্য, মধ্যস্বত্বভোগী নেই">১০০% খামারের তাজা পণ্য, মধ্যস্বত্বভোগী নেই</span></span>
+      <h1 data-en="From our fields to your family table." data-bn="আমাদের <span class='accent'>খামার</span> থেকে, সরাসরি আপনার ঘরের টেবিলে।">আমাদের <span class="accent">খামার</span> থেকে, সরাসরি আপনার ঘরের টেবিলে।</h1>
+      <p class="lead" data-en="Barakah Agro &amp; Livestock Farm brings you pure cow's milk, organic vegetables, country chicken, farm eggs and healthy cattle — raised with care, delivered with honesty." data-bn="বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম থেকে পাচ্ছেন খাঁটি গরুর দুধ, অর্গানিক শাকসবজি, দেশি মুরগি, খামারের ডিম ও সুস্থ-সবল গরু — যত্নে বড় করা, সততায় সরবরাহ করা।">বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম থেকে পাচ্ছেন খাঁটি গরুর দুধ, অর্গানিক শাকসবজি, দেশি মুরগি, খামারের ডিম ও সুস্থ-সবল গরু — যত্নে বড় করা, সততায় সরবরাহ করা।</p>
+      <div class="cta-row">
+        <a class="btn btn-gold" href="tel:+8801631471516">📞 <span data-en="Call to order" data-bn="অর্ডার করতে কল করুন">অর্ডার করতে কল করুন</span></a>
+        <a class="btn btn-ghost" href="https://wa.me/8801631471516">💬 <span data-en="Message on WhatsApp" data-bn="হোয়াটসঅ্যাপে মেসেজ করুন">হোয়াটসঅ্যাপে মেসেজ করুন</span></a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b>১২+</b><span data-en="Years of farming" data-bn="বছরের কৃষি অভিজ্ঞতা">বছরের কৃষি অভিজ্ঞতা</span></div>
+        <div class="hstat"><b>৮৫০+</b><span data-en="Happy families served" data-bn="সন্তুষ্ট পরিবার">সন্তুষ্ট পরিবার</span></div>
+        <div class="hstat"><b>১২০+</b><span data-en="Cattle &amp; poultry" data-bn="গবাদি পশু ও হাঁস-মুরগি">গবাদি পশু ও হাঁস-মুরগি</span></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 460 400" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="230" cy="150" r="95" fill="#D9A62E" opacity="0.9"/>
+        <rect x="0" y="300" width="460" height="100" fill="#0F2C1F"/>
+        <path d="M0 300 Q115 268 230 300 T460 300 V400 H0 Z" fill="#22543C"/>
+        <!-- barn -->
+        <rect x="70" y="215" width="150" height="95" fill="#B5442C"/>
+        <path d="M55 215 L145 140 L235 215 Z" fill="#8A3220"/>
+        <rect x="125" y="255" width="42" height="55" rx="3" fill="#5C2114"/>
+        <rect x="140" y="255" width="5" height="55" fill="#D9A62E"/>
+        <rect x="88" y="232" width="26" height="22" fill="#F5EFDA" opacity="0.9"/>
+        <!-- tree -->
+        <rect x="360" y="230" width="14" height="80" fill="#4A3710"/>
+        <circle cx="367" cy="215" r="42" fill="#2E6B45"/>
+        <circle cx="340" cy="240" r="26" fill="#25543A"/>
+        <!-- cow -->
+        <g transform="translate(258,268)">
+          <ellipse cx="40" cy="28" rx="42" ry="24" fill="#FDFBF2"/>
+          <circle cx="6" cy="22" r="15" fill="#FDFBF2"/>
+          <rect x="14" y="44" width="7" height="22" fill="#EDE7D2"/>
+          <rect x="34" y="46" width="7" height="22" fill="#EDE7D2"/>
+          <rect x="58" y="46" width="7" height="22" fill="#EDE7D2"/>
+          <rect x="74" y="44" width="7" height="22" fill="#EDE7D2"/>
+          <ellipse cx="2" cy="26" rx="6" ry="4.5" fill="#E8B7B0"/>
+          <circle cx="8" cy="16" r="1.8" fill="#21302A"/>
+          <path d="M-4 8 L-8 -2 M14 8 L18 -2" stroke="#D9A62E" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="52" cy="24" rx="9" ry="6" fill="#21302A" opacity="0.18"/>
+        </g>
+        <!-- sun rays -->
+        <g stroke="#D9A62E" stroke-width="3" stroke-linecap="round" opacity="0.75">
+          <line x1="230" y1="18" x2="230" y2="38"/><line x1="120" y1="52" x2="136" y2="67"/><line x1="340" y1="52" x2="324" y2="67"/><line x1="95" y1="150" x2="117" y2="150"/><line x1="365" y1="150" x2="343" y2="150"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- Products -->
+<section class="products" id="products">
+  <div class="container">
+    <div class="section-head">
+      <h2 data-en="Fresh from the farm" data-bn="খামার থেকে তাজা">খামার থেকে তাজা</h2>
+      <p data-en="Every product is produced on our own farm and delivered fresh. Prices shown are placeholders — call for today's rate." data-bn="প্রতিটি পণ্য আমাদের নিজস্ব খামারে উৎপাদিত ও তাজা সরবরাহ করা হয়। মূল্যগুলো অস্থায়ী — আজকের দর জানতে কল করুন।">প্রতিটি পণ্য আমাদের নিজস্ব খামারে উৎপাদিত ও তাজা সরবরাহ করা হয়। মূল্যগুলো অস্থায়ী — আজকের দর জানতে কল করুন।</p>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+</section>
+
+<!-- Services -->
+<section class="services" id="services">
+  <div class="container">
+    <div class="section-head">
+      <h2 data-en="What we do" data-bn="আমরা যা করি">আমরা যা করি</h2>
+      <p data-en="Beyond daily products, the farm offers hands-on livestock and agriculture services." data-bn="দৈনন্দিন পণ্যের পাশাপাশি খামার থেকে লাইভস্টক ও কৃষি সেবাও দেওয়া হয়।">দৈনন্দিন পণ্যের পাশাপাশি খামার থেকে লাইভস্টক ও কৃষি সেবাও দেওয়া হয়।</p>
+    </div>
+    <div class="service-grid" id="serviceGrid"></div>
+  </div>
+</section>
+
+<!-- Story -->
+<section class="story" id="story">
+  <div class="container">
+    <div class="story-badge">
+      <div class="big latin">২০১৩</div>
+      <div data-en="Established with a single cow and a big dream" data-bn="একটি গরু আর একটি বড় স্বপ্ন নিয়ে যাত্রা শুরু">একটি গরু আর একটি বড় স্বপ্ন নিয়ে যাত্রা শুরু</div>
+    </div>
+    <div>
+      <h2 data-en="A family farm built on trust and barakah" data-bn="বিশ্বাস ও বরকতের উপর গড়া একটি পারিবারিক খামার">বিশ্বাস ও বরকতের উপর গড়া একটি পারিবারিক খামার</h2>
+      <p data-en="Barakah Agro &amp; Livestock Farm started small and grew through honest work. We raise our cattle and poultry without harmful shortcuts, grow vegetables with natural compost, and sell directly to families and local shops across the district." data-bn="বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম শুরু হয়েছিল ছোট থেকে, বেড়েছে সৎ পরিশ্রমের মধ্য দিয়ে। আমরা গবাদি পশু ও হাঁস-মুরগি পালন করি ক্ষতিকর শর্টকাট ছাড়াই, প্রাকৃতিক সারে শাকসবজি ফলাই এবং জেলার পরিবার ও স্থানীয় দোকানে সরাসরি বিক্রি করি।">বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম শুরু হয়েছিল ছোট থেকে, বেড়েছে সৎ পরিশ্রমের মধ্য দিয়ে। আমরা গবাদি পশু ও হাঁস-মুরগি পালন করি ক্ষতিকর শর্টকাট ছাড়াই, প্রাকৃতিক সারে শাকসবজি ফলাই এবং জেলার পরিবার ও স্থানীয় দোকানে সরাসরি বিক্রি করি।</p>
+      <ul class="story-list">
+        <li><span class="check">✓</span><span data-en="No hormones or artificial growth enhancers" data-bn="হরমোন বা কৃত্রিম গ্রোথ এনহ্যান্সার নেই">হরমোন বা কৃত্রিম গ্রোথ এনহ্যান্সার নেই</span></li>
+        <li><span class="check">✓</span><span data-en="Feed prepared on-farm with natural ingredients" data-bn="খামারেই প্রাকৃতিক উপাদানে তৈরি খাদ্য">খামারেই প্রাকৃতিক উপাদানে তৈরি খাদ্য</span></li>
+        <li><span class="check">✓</span><span data-en="Regular vet checkups and clean housing" data-bn="নিয়মিত পশু চিকিৎসক পরিদর্শন ও পরিচ্ছন্ন বাসস্থান">নিয়মিত পশু চিকিৎসক পরিদর্শন ও পরিচ্ছন্ন বাসস্থান</span></li>
+        <li><span class="check">✓</span><span data-en="Daily fresh delivery in the Haluaghat area" data-bn="হালুয়াঘাট এলাকায় প্রতিদিন তাজা ডেলিভারি">হালুয়াঘাট এলাকায় প্রতিদিন তাজা ডেলিভারি</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section class="gallery" id="gallery">
+  <div class="container">
+    <div class="section-head">
+      <h2 data-en="Glimpses of the farm" data-bn="খামারের এক ঝলক">খামারের এক ঝলক</h2>
+      <p data-en="Replace these placeholder scenes with your own farm photos — same captions, same grid." data-bn="এই দৃশ্যগুলো আপনার নিজের খামারের ছবি দিয়ে বদলে নিন — ক্যাপশন ও গ্রিড একই থাকবে।">এই দৃশ্যগুলো আপনার নিজের খামারের ছবি দিয়ে বদলে নিন — ক্যাপশন ও গ্রিড একই থাকবে।</p>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section class="contact" id="contact">
+  <div class="container">
+    <div class="contact-panel">
+      <h2 data-en="Place an order or ask anything" data-bn="অর্ডার করুন অথবা যেকোনো কিছু জিজ্ঞাসা করুন">অর্ডার করুন অথবা যেকোনো কিছু জিজ্ঞাসা করুন</h2>
+      <p data-en="Call, WhatsApp or fill in the form — we reply within business hours." data-bn="কল করুন, হোয়াটসঅ্যাপ করুন অথবা ফর্ম পূরণ করুন — কার্যদিবসের মধ্যেই জবাব দেওয়া হয়।">কল করুন, হোয়াটসঅ্যাপ করুন অথবা ফর্ম পূরণ করুন — কার্যদিবসের মধ্যেই জবাব দেওয়া হয়।</p>
+      <a class="contact-row" href="tel:+8801631471516"><span>📞</span><span><small data-en="Phone" data-bn="ফোন">ফোন</small>+88 01631471516</span></a>
+      <a class="contact-row" href="https://wa.me/8801631471516"><span>💬</span><span><small>WhatsApp</small>+88 01631471516</span></a>
+      <a class="contact-row" href="mailto:barakahagrolivestockfarm@gmail.com"><span>✉️</span><span><small data-en="Email" data-bn="ইমেইল">ইমেইল</small>barakahagrolivestockfarm@gmail.com</span></a>
+      <div class="contact-row contact-row-static"><span>📍</span><span><small data-en="Farm address" data-bn="খামারের ঠিকানা">খামারের ঠিকানা</small><span data-en="Somoniya Para, Haluaghat, Mymensingh" data-bn="সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ">সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ</span></span></div>
+      <div class="contact-row contact-row-static"><span>🕐</span><span><small data-en="Open hours" data-bn="খোলার সময়">খোলার সময়</small><span data-en="Saturday–Thursday, 10:00 AM–8:00 PM; Friday, 3:00 PM–8:00 PM" data-bn="শনিবার–বৃহস্পতিবার, সকাল ১০টা–রাত ৮টা; শুক্রবার, বিকেল ৩টা–রাত ৮টা">শনিবার–বৃহস্পতিবার, সকাল ১০টা–রাত ৮টা; শুক্রবার, বিকেল ৩টা–রাত ৮টা</span></span></div>
+    </div>
+    <form class="form-card" id="orderForm" novalidate>
+      <h3 data-en="Order / inquiry form" data-bn="অর্ডার / জিজ্ঞাসা ফরম">অর্ডার / জিজ্ঞাসা ফরম</h3>
+      <div class="form-grid">
+        <div class="field"><label for="fName" data-en="Your name *" data-bn="আপনার নাম *">আপনার নাম *</label><input id="fName" name="name" required data-en-ph="e.g. Rahim Uddin" data-bn-ph="যেমন: রহিম উদ্দিন" placeholder="যেমন: রহিম উদ্দিন"></div>
+        <div class="field"><label for="fPhone" data-en="Phone *" data-bn="ফোন নম্বর *">ফোন নম্বর *</label><input id="fPhone" name="phone" type="tel" required data-en-ph="01XXXXXXXXX" data-bn-ph="০১XXXXXXXXX" placeholder="০১XXXXXXXXX"></div>
+        <div class="field full"><label for="fProduct" data-en="What do you need?" data-bn="কী প্রয়োজন?">কী প্রয়োজন?</label>
+          <select id="fProduct" name="product">
+            <option data-en="Pure cow's milk" data-bn="খাঁটি গরুর দুধ">খাঁটি গরুর দুধ</option>
+            <option data-en="Farm eggs" data-bn="খামারের ডিম">খামারের ডিম</option>
+            <option data-en="Country chicken" data-bn="দেশি মুরগি">দেশি মুরগি</option>
+            <option data-en="Organic vegetables" data-bn="অর্গানিক শাকসবজি">অর্গানিক শাকসবজি</option>
+            <option data-en="Cattle / Qurbani animal" data-bn="গরু / কুরবানির পশু">গরু / কুরবানির পশু</option>
+            <option data-en="Livestock service" data-bn="লাইভস্টক সেবা">লাইভস্টক সেবা</option>
+            <option data-en="Other" data-bn="অন্যান্য">অন্যান্য</option>
+          </select>
+        </div>
+        <div class="field full"><label for="fMsg" data-en="Message" data-bn="বার্তা">বার্তা</label><textarea id="fMsg" name="message" rows="3" data-en-ph="Quantity, delivery address, preferred time…" data-bn-ph="পরিমাণ, ডেলিভারির ঠিকানা, পছন্দের সময়…" placeholder="পরিমাণ, ডেলিভারির ঠিকানা, পছন্দের সময়…"></textarea></div>
+      </div>
+      <button type="submit" class="btn btn-gold inquiry-submit"><span data-en="Send inquiry" data-bn="বার্তা পাঠান">বার্তা পাঠান</span></button>
+      <p class="form-msg err" id="formErr" data-en="Please fill in your name and a valid phone number." data-bn="অনুগ্রহ করে নাম ও সঠিক ফোন নম্বর দিন।">অনুগ্রহ করে নাম ও সঠিক ফোন নম্বর দিন।</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- ============ ORDER MODAL (product quick order) ============ -->
+<div class="lm-backdrop" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="omName">
+  <div class="lm-card">
+    <div class="lm-head">
+      <h3 data-en="Order now" data-bn="অর্ডার করুন">অর্ডার করুন</h3>
+      <button class="lm-x" type="button" id="omClose" aria-label="Close">✕</button>
+    </div>
+    <div class="lm-body">
+      <div class="om-top">
+        <img class="om-img" id="omImg" alt="">
+        <div>
+          <h4 class="om-name" id="omName"></h4>
+          <p class="om-desc" id="omDesc"></p>
+          <div class="om-price" id="omPrice"></div>
+        </div>
+      </div>
+      <div class="qty-row" aria-label="Quantity">
+        <button class="qty-btn" type="button" id="omMinus" aria-label="Decrease quantity">−</button>
+        <input class="qty-input" type="number" id="omQty" min="1" max="9999" value="1" inputmode="numeric">
+        <button class="qty-btn" type="button" id="omPlus" aria-label="Increase quantity">+</button>
+        <span class="qty-unit-label" data-en="quantity" data-bn="পরিমাণ">পরিমাণ</span>
+      </div>
+      <div class="om-total"><span data-en="Total" data-bn="মোট">মোট</span><b id="omTotal">৳ ০</b></div>
+    </div>
+    <div class="lm-foot">
+      <button class="btn btn-ghost btn-line" type="button" id="omAddCart">🛒 <span data-en="Add to cart" data-bn="কার্টে যোগ করুন">কার্টে যোগ করুন</span></button>
+      <button class="btn btn-gold" type="button" id="omBuyNow">✓ <span data-en="Buy now" data-bn="এখনই কিনুন">এখনই কিনুন</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CART PAGE ============ -->
+<section class="cart-page" id="cartPage" aria-labelledby="cartPageTitle" aria-hidden="true">
+  <div class="cart-page-shell">
+    <div class="cart-head">
+      <div class="cart-page-title">
+        <p class="cart-kicker" data-en="SHOPPING CART" data-bn="শপিং কার্ট">শপিং কার্ট</p>
+        <h2 id="cartPageTitle" data-en="Checkout" data-bn="চেকআউট">চেকআউট</h2>
+        <p class="cart-breadcrumb"><a href="#home" data-en="Home" data-bn="হোম">হোম</a><span aria-hidden="true">›</span><span data-en="Cart" data-bn="কার্ট">কার্ট</span></p>
+      </div>
+      <button class="cart-close" type="button" id="cartCloseBtn" aria-label="Continue shopping"><span aria-hidden="true">←</span> <span data-en="Continue shopping" data-bn="কেনাকাটায় ফিরুন">কেনাকাটায় ফিরুন</span></button>
+    </div>
+    <div class="cart-page-grid">
+      <section class="cart-products" aria-labelledby="cartItemsHeading">
+        <h4 id="cartItemsHeading" data-en="Items in your cart" data-bn="কার্টের পণ্য">কার্টের পণ্য</h4>
+        <div class="cart-body">
+          <div class="cart-empty" id="cartEmpty">
+            <span class="cart-empty-ico" aria-hidden="true">🧺</span>
+            <span data-en="Your cart is empty. Add fresh farm products!" data-bn="আপনার কার্ট খালি। খামারের তাজা পণ্য যোগ করুন!">আপনার কার্ট খালি। খামারের তাজা পণ্য যোগ করুন!</span>
+          </div>
+          <div id="cartItems"></div>
+        </div>
+      </section>
+      <form class="cart-foot" id="cartCheckout" novalidate>
+    <h4 class="cart-section-heading cart-field-wide" data-en="Delivery information" data-bn="ডেলিভারির তথ্য">ডেলিভারির তথ্য</h4>
+    <div class="cart-field">
+      <label for="cName"><span data-en="Your name *" data-bn="আপনার নাম *">আপনার নাম *</span></label>
+      <input id="cName" name="cname" type="text" required autocomplete="name" data-en-ph="e.g. Rahim Uddin" data-bn-ph="যেমন: আব্দুর রহমান" placeholder="যেমন: আব্দুর রহমান">
+    </div>
+    <div class="cart-field">
+      <label for="cPhone"><span data-en="Phone *" data-bn="ফোন *">ফোন *</span></label>
+      <input id="cPhone" name="cphone" type="tel" required autocomplete="tel" inputmode="numeric" data-en-ph="01XXXXXXXXX" data-bn-ph="০১XXXXXXXXX" placeholder="০১XXXXXXXXX">
+    </div>
+    <div class="cart-field cart-field-wide">
+      <label for="cAddress"><span data-en="Delivery address *" data-bn="ডেলিভারির ঠিকানা *">ডেলিভারির ঠিকানা *</span></label>
+      <textarea id="cAddress" name="caddress" rows="2" required autocomplete="street-address" data-en-ph="Village/area, road, house" data-bn-ph="গ্রাম/মহল্লা, রাস্তা, বাড়ি" placeholder="গ্রাম/মহল্লা, রাস্তা, বাড়ি"></textarea>
+    </div>
+    <div class="saved-addresses" id="savedAddressSuggestions" hidden>
+      <p data-en="Saved addresses for this phone" data-bn="এই ফোন নম্বরে সংরক্ষিত ঠিকানা">এই ফোন নম্বরে সংরক্ষিত ঠিকানা</p>
+      <div id="savedAddressButtons"></div>
+    </div>
+    <div class="cart-field">
+      <label for="cDivision"><span data-en="Division *" data-bn="বিভাগ *">বিভাগ *</span></label>
+      <select id="cDivision" name="division" required autocomplete="address-level1">
+        <option value="" selected data-en="Choose your division" data-bn="আপনার বিভাগ নির্বাচন করুন">আপনার বিভাগ নির্বাচন করুন</option>
+      </select>
+    </div>
+    <div class="cart-field">
+      <label for="cDistrict"><span data-en="District *" data-bn="জেলা *">জেলা *</span></label>
+      <select id="cDistrict" name="district" required autocomplete="address-level2" disabled>
+        <option value="" selected data-en="Choose division first" data-bn="আগে বিভাগ নির্বাচন করুন">আগে বিভাগ নির্বাচন করুন</option>
+      </select>
+    </div>
+    <div class="cart-field cart-field-wide">
+      <label for="cThana"><span data-en="Thana / Upazila *" data-bn="থানা / উপজেলা *">থানা / উপজেলা *</span></label>
+      <select id="cThana" name="thana" required autocomplete="address-level3" disabled>
+        <option value="" selected data-en="Choose district first" data-bn="আগে জেলা নির্বাচন করুন">আগে জেলা নির্বাচন করুন</option>
+      </select>
+      <p class="payment-help" id="deliveryAutoInfo" aria-live="polite" data-en="Choose your division, district, and thana/upazila." data-bn="বিভাগ, জেলা ও থানা/উপজেলা নির্বাচন করুন।">বিভাগ, জেলা ও থানা/উপজেলা নির্বাচন করুন।</p>
+    </div>
+    <label class="save-address-option cart-field-wide"><input id="rememberAddress" type="checkbox"><span data-en="Save this address for next time" data-bn="পরেরবারের জন্য ঠিকানাটি সংরক্ষণ করুন">পরেরবারের জন্য ঠিকানাটি সংরক্ষণ করুন</span></label>
+    <div class="cart-field cart-field-wide coupon-field">
+      <label for="cCoupon"><span data-en="Coupon or gift voucher" data-bn="কুপন বা গিফট ভাউচার">কুপন বা গিফট ভাউচার</span></label>
+      <div class="coupon-entry">
+        <input id="cCoupon" type="text" autocomplete="off" maxlength="40" data-en-ph="Enter code" data-bn-ph="কোড লিখুন" placeholder="কোড লিখুন">
+        <button class="btn coupon-apply" id="applyCouponBtn" type="button" data-en="Apply coupon" data-bn="কুপন প্রয়োগ করুন">কুপন প্রয়োগ করুন</button>
+      </div>
+      <p class="coupon-message" id="couponMsg" aria-live="polite"></p>
+    </div>
+    <div class="cart-field cart-field-wide">
+      <label><span data-en="Payment method *" data-bn="পেমেন্ট পদ্ধতি *">পেমেন্ট পদ্ধতি *</span></label>
+      <div class="pay-opts" role="radiogroup">
+        <label class="pay-opt"><input type="radio" name="payment" value="cod" checked><span class="pay-ico" aria-hidden="true">💵</span><span data-en="Cash on delivery" data-bn="ক্যাশ অন ডেলিভারি">ক্যাশ অন ডেলিভারি</span></label>
+        <label class="pay-opt"><input type="radio" name="payment" value="mobile"><span class="pay-ico" aria-hidden="true">📱</span><span data-en="Mobile banking" data-bn="মোবাইল ব্যাংকিং">মোবাইল ব্যাংকিং</span></label>
+      </div>
+      <div class="mobile-payment-fields" id="mobilePaymentFields" hidden>
+        <div class="cart-field">
+          <label for="cProvider" data-en="Mobile banking provider *" data-bn="মোবাইল ব্যাংকিং মাধ্যম *">মোবাইল ব্যাংকিং মাধ্যম *</label>
+          <select id="cProvider" name="provider">
+            <option value="bkash">bKash</option>
+            <option value="nagad">Nagad</option>
+            <option value="rocket">Rocket</option>
+          </select>
+        </div>
+        <div class="cart-field">
+          <label for="paymentPlan" data-en="Payment plan *" data-bn="পেমেন্টের পরিমাণ *">পেমেন্টের পরিমাণ *</label>
+          <select id="paymentPlan" name="paymentPlan" required>
+            <option value="" data-en="Choose a payment plan" data-bn="পেমেন্টের পরিমাণ বেছে নিন">পেমেন্টের পরিমাণ বেছে নিন</option>
+            <option value="25">25%</option>
+            <option value="50">50%</option>
+            <option value="100" data-en="Full payment (100%)" data-bn="সম্পূর্ণ পেমেন্ট (১০০%)">সম্পূর্ণ পেমেন্ট (১০০%)</option>
+          </select>
+          <p class="payment-help" id="paymentPlanHelp" data-en="The amount due now is calculated from your total." data-bn="মোট টাকার ওপর এখন পরিশোধের পরিমাণ হিসাব হবে।">মোট টাকার ওপর এখন পরিশোধের পরিমাণ হিসাব হবে।</p>
+        </div>
+        <div class="cart-field">
+          <label for="cTxn" data-en="Transaction ID (if already paid)" data-bn="ট্রানজেকশন আইডি (পেমেন্ট করে থাকলে)">ট্রানজেকশন আইডি (পেমেন্ট করে থাকলে)</label>
+          <input id="cTxn" name="transaction" type="text" autocomplete="off" maxlength="80" data-en-ph="Optional" data-bn-ph="ঐচ্ছিক" placeholder="ঐচ্ছিক">
+        </div>
+        <p class="payment-help" data-en="After placing your order, you will be sent to the selected provider. Payment is verified by the farm." data-bn="অর্ডার দেওয়ার পর নির্বাচিত পেমেন্ট মাধ্যমে নেওয়া হবে। পেমেন্ট খামার থেকে যাচাই করা হবে।">অর্ডার দেওয়ার পর নির্বাচিত পেমেন্ট মাধ্যমে নেওয়া হবে। পেমেন্ট খামার থেকে যাচাই করা হবে।</p>
+      </div>
+    </div>
+    <div class="cart-summary" id="cartSummary" hidden>
+      <div class="cart-row"><span data-en="Subtotal" data-bn="সাবটোটাল">সাবটোটাল</span><span id="cartSubtotal">৳ ০</span></div>
+      <div class="cart-row"><span data-en="Delivery" data-bn="ডেলিভারি">ডেলিভারি</span><span id="cartDelivery">—</span></div>
+      <div class="cart-row" id="couponDiscountRow" hidden><span data-en="Coupon discount" data-bn="কুপন ছাড়">কুপন ছাড়</span><span id="cartDiscount">৳ ০</span></div>
+      <div class="cart-row total"><span data-en="Total" data-bn="সর্বমোট">সর্বমোট</span><span id="cartTotal">৳ ০</span></div>
+      <div class="cart-row payment-due-row" id="paymentDueRow" hidden><span id="paymentDueLabel"></span><strong id="paymentDueAmount"></strong></div>
+    </div>
+    <button class="btn btn-gold cart-submit" type="submit" id="cartSubmitBtn">✓ <span data-en="Place order" data-bn="অর্ডার দিন">অর্ডার দিন</span></button>
+    <p class="cart-msg" id="cartMsg"></p>
+    <p class="cart-note" data-en="Your order confirmation will appear here after you place it." data-bn="অর্ডার দেওয়ার পর নিশ্চিতকরণ এখানে দেখাবে।">অর্ডার দেওয়ার পর নিশ্চিতকরণ এখানে দেখাবে।</p>
+      </form>
+    </div>
+    <div class="cart-success" id="cartSuccess" aria-live="polite">
+    <section class="order-thanks" id="orderThanks" aria-labelledby="orderThanksTitle">
+      <div class="order-thanks-icon" aria-hidden="true">✓</div>
+      <h3 id="orderThanksTitle" data-en="Your order was received successfully" data-bn="আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে">আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে</h3>
+      <p class="order-thanks-message" data-en="Thank you for choosing Barakah Agro and staying with us. Your trust inspires us to serve you with care. We’ll be in touch soon with your order update." data-bn="বারাকাহ এগ্রোকে বেছে নিয়ে আমাদের পাশে থাকার জন্য আপনাকে আন্তরিক ধন্যবাদ। আপনার আস্থা আমাদের আরও যত্ন নিয়ে সেবা দিতে অনুপ্রাণিত করে। অর্ডারের পরবর্তী আপডেট নিয়ে আমরা শিগগিরই আপনার সঙ্গে যোগাযোগ করব।">বারাকাহ এগ্রোকে বেছে নিয়ে আমাদের পাশে থাকার জন্য আপনাকে আন্তরিক ধন্যবাদ। আপনার আস্থা আমাদের আরও যত্ন নিয়ে সেবা দিতে অনুপ্রাণিত করে। অর্ডারের পরবর্তী আপডেট নিয়ে আমরা শিগগিরই আপনার সঙ্গে যোগাযোগ করব।</p>
+      <div class="order-thanks-order"><span data-en="Order number" data-bn="অর্ডার নম্বর">অর্ডার নম্বর</span><strong id="orderThanksNumber"></strong></div>
+      <span class="order-thanks-status"><span data-en="Status:" data-bn="অবস্থা:">অবস্থা:</span> <strong id="orderThanksStatus"></strong></span>
+    </section>
+    <div class="order-success-actions">
+      <button class="btn btn-ghost" type="button" id="cartSuccessBtn"><span data-en="Back to home" data-bn="হোমে ফিরে যান">হোমে ফিরে যান</span></button>
+    </div>
+    </div>
+  </div>
+</aside>
+
+<div class="shop-toast" id="shopToast" role="status" aria-live="polite"></div>
+<div class="inquiry-success-backdrop" id="inquirySuccessToast" role="status" aria-live="polite" aria-hidden="true" hidden>
+  <div class="inquiry-success-card">
+    <span class="inquiry-success-check" aria-hidden="true">✓</span>
+    <p data-en="Your inquiry was sent successfully." data-bn="আপনার জিজ্ঞাসাটি সফলভাবে পাঠানো হয়েছে।">আপনার জিজ্ঞাসাটি সফলভাবে পাঠানো হয়েছে।</p>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div><b>বারাকাহ এগ্রো এন্ড লাইভস্টক ফার্ম</b><br><span data-en="Barakah Agro &amp; Livestock Farm — Somoniya Para, Haluaghat, Mymensingh" data-bn="সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ">সোমনিয়পাড়, হালুয়াঘাট, ময়মনসিংহ</span></div>
+    <div>© <span class="latin">2026</span> · <span data-en="All rights reserved." data-bn="সর্বস্বত্ব সংরক্ষিত।">সর্বস্বত্ব সংরক্ষিত।</span></div>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/8801631471516" aria-label="WhatsApp chat">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 2.1.55 4.14 1.6 5.95L2.05 22l4.29-1.12a9.87 9.87 0 0 0 5.7 1.8h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-2.47.65.66-2.4-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23a8.2 8.2 0 0 1 5.82 2.42 8.2 8.2 0 0 1 2.4 5.82c0 4.54-3.7 8.23-8.2 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.4-.13-.57.12-.17.25-.65.8-.8.97-.15.17-.3.19-.55.06a6.6 6.6 0 0 1-1.94-1.2 7.3 7.3 0 0 1-1.34-1.67c-.14-.25 0-.38.11-.51.11-.11.25-.3.37-.44.12-.15.16-.25.25-.42.08-.17.04-.32-.02-.44-.06-.12-.55-1.35-.76-1.85-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.87-.88 2.12 0 1.25.9 2.46 1.03 2.63.12.17 1.76 2.7 4.28 3.78.6.26 1.06.41 1.43.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.2-.58.2-1.07.14-1.18-.06-.1-.23-.16-.48-.28z"/></svg>
+</a>
+
+<script src="frontend/js/barakah-shared-store.js"></script>
+
+<script src="frontend/js/barakah-bangladesh-address-data.js"></script>
+
+<script src="frontend/js/barakah-agro-landing.js"></script>
+</body>
+</html>
