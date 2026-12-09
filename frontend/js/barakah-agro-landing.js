@@ -49,8 +49,7 @@ mobileMenu.addEventListener('click', e => {
 
 /* ---------- Product search and categories ---------- */
 const navSearch = document.getElementById('navSearch');
-const productSearchToggle = document.getElementById('productSearchToggle');
-const productSearchPanel = document.getElementById('productSearchPanel');
+const productSearchForm = document.getElementById('productSearchForm');
 const productSearchInput = document.getElementById('productSearchInput');
 const productSearchSuggestions = document.getElementById('productSearchSuggestions');
 const productCategories = document.getElementById('productCategories');
@@ -72,28 +71,22 @@ function normalizeSearchText(value){
   return String(value || '').trim().toLocaleLowerCase();
 }
 function closeProductSearch(){
-  productSearchPanel.hidden = true;
-  productSearchToggle.setAttribute('aria-expanded', 'false');
   productSearchSuggestions.hidden = true;
 }
-productSearchToggle.addEventListener('click', () => {
-  const open = productSearchPanel.hidden;
-  productSearchPanel.hidden = !open;
-  productSearchToggle.setAttribute('aria-expanded', String(open));
-  if (open) {
-    updateProductSuggestions();
-    productSearchInput.focus();
-  }
-  else productSearchSuggestions.hidden = true;
+productSearchForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const firstProduct = productSearchSuggestions.querySelector('[data-search-product]');
+  if (firstProduct) selectSearchProduct(Number(firstProduct.dataset.searchProduct));
+  else if (!productSearchInput.value.trim()) productSearchInput.focus();
 });
 productSearchInput.addEventListener('input', () => {
   selectedSearchProductId = null;
   renderProductGrid();
 });
+productSearchInput.addEventListener('focus', updateProductSuggestions);
 productSearchInput.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     closeProductSearch();
-    productSearchToggle.focus();
   } else if (event.key === 'Enter') {
     event.preventDefault();
     const firstSuggestion = productSearchSuggestions.querySelector('[data-search-product]');
@@ -328,6 +321,117 @@ function renderGalleryContent(){
     </div>`;
   }).join('');
 }
+const heroDefaultLayout = document.getElementById('heroDefaultLayout');
+const heroBannerLayout = document.getElementById('heroBannerLayout');
+const heroBannerCarousel = document.getElementById('heroBannerCarousel');
+const heroBannerSlides = document.getElementById('heroBannerSlides');
+const heroBannerIndicators = document.getElementById('heroBannerIndicators');
+const heroSideBanner = document.getElementById('heroSideBanner');
+const heroSideBannerImage = document.getElementById('heroSideBannerImage');
+const heroBannerInterval = 6500;
+const reduceHeroMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let heroSlides = [];
+let heroSlideIndex = 0;
+let heroBannerTimer = null;
+let heroBannerHovered = false;
+let heroBannerFocused = false;
+function stopHeroBannerTimer(){
+  window.clearTimeout(heroBannerTimer);
+  heroBannerTimer = null;
+}
+function scheduleHeroBanner(){
+  stopHeroBannerTimer();
+  if (heroSlides.length < 2 || heroBannerHovered || heroBannerFocused || document.hidden || reduceHeroMotion) return;
+  heroBannerTimer = window.setTimeout(() => setHeroBannerSlide(heroSlideIndex + 1), heroBannerInterval);
+}
+function setHeroBannerSlide(index){
+  if (!heroSlides.length) return;
+  heroSlideIndex = (index + heroSlides.length) % heroSlides.length;
+  heroBannerSlides.querySelectorAll('.hero-banner-slide').forEach((slide, slideIndex) => {
+    const active = slideIndex === heroSlideIndex;
+    slide.classList.toggle('is-active', active);
+    slide.setAttribute('aria-hidden', String(!active));
+    slide.tabIndex = active ? 0 : -1;
+  });
+  heroBannerIndicators.querySelectorAll('[data-banner-index]').forEach((dot, dotIndex) => {
+    const active = dotIndex === heroSlideIndex;
+    dot.classList.toggle('is-active', active);
+    dot.setAttribute('aria-current', active ? 'true' : 'false');
+  });
+  scheduleHeroBanner();
+}
+function renderHeroBanners(banners){
+  const previousId = Number(heroSlides[heroSlideIndex]?.id);
+  heroSlides = Array.isArray(banners?.slides)
+    ? banners.slides.filter(banner => banner?.image && products.some(product => Number(product.id) === Number(banner.productId)))
+    : [];
+  const sideBanner = banners?.side?.image && products.some(product => Number(product.id) === Number(banners.side.productId))
+    ? banners.side
+    : null;
+  const hasBanners = heroSlides.length > 0 || Boolean(sideBanner);
+  heroDefaultLayout.hidden = hasBanners;
+  heroBannerLayout.hidden = !hasBanners;
+  document.querySelector('.hero').classList.toggle('hero-has-banners', hasBanners);
+  heroBannerLayout.classList.toggle('has-slides-only', heroSlides.length > 0 && !sideBanner);
+  heroBannerLayout.classList.toggle('has-side-only', !heroSlides.length && Boolean(sideBanner));
+  heroBannerCarousel.hidden = heroSlides.length === 0;
+  stopHeroBannerTimer();
+  heroBannerSlides.innerHTML = heroSlides.map((banner, index) => {
+    const product = products.find(item => Number(item.id) === Number(banner.productId));
+    const name = activeLang === 'en' ? product.en : product.bn;
+    return `<a class="hero-banner-slide${index === 0 ? ' is-active' : ''}" href="#products" data-banner-product="${product.id}" aria-label="${escapeHtml(activeLang === 'en' ? `View ${name} offer` : `${name} অফার দেখুন`)}" aria-hidden="${index !== 0}" tabindex="${index === 0 ? 0 : -1}">
+      <img src="${escapeHtml(banner.image)}" alt="${escapeHtml(name)}" ${index ? 'loading="lazy"' : 'fetchpriority="high"'}>
+    </a>`;
+  }).join('');
+  heroBannerIndicators.innerHTML = heroSlides.length > 1 ? heroSlides.map((banner, index) => {
+    const product = products.find(item => Number(item.id) === Number(banner.productId));
+    const name = activeLang === 'en' ? product.en : product.bn;
+    return `<button class="hero-banner-dot${index === 0 ? ' is-active' : ''}" type="button" data-banner-index="${index}" aria-label="${escapeHtml(activeLang === 'en' ? `Show ${name} banner` : `${name} ব্যানার দেখুন`)}" aria-current="${index === 0 ? 'true' : 'false'}"></button>`;
+  }).join('') : '';
+  heroBannerIndicators.hidden = heroSlides.length < 2;
+  if (sideBanner) {
+    const product = products.find(item => Number(item.id) === Number(sideBanner.productId));
+    const name = activeLang === 'en' ? product.en : product.bn;
+    heroSideBanner.hidden = false;
+    heroSideBanner.dataset.bannerProduct = String(product.id);
+    heroSideBanner.setAttribute('aria-label', activeLang === 'en' ? `View ${name} offer` : `${name} অফার দেখুন`);
+    heroSideBannerImage.src = sideBanner.image;
+    heroSideBannerImage.alt = name;
+  } else {
+    heroSideBanner.hidden = true;
+    heroSideBanner.removeAttribute('data-banner-product');
+    heroSideBannerImage.removeAttribute('src');
+    heroSideBannerImage.alt = '';
+  }
+  const activeIndex = heroSlides.findIndex(banner => Number(banner.id) === previousId);
+  setHeroBannerSlide(activeIndex >= 0 ? activeIndex : 0);
+}
+heroBannerLayout.addEventListener('click', event => {
+  const dot = event.target.closest('[data-banner-index]');
+  if (dot) {
+    setHeroBannerSlide(Number(dot.dataset.bannerIndex));
+    return;
+  }
+  const banner = event.target.closest('[data-banner-product]');
+  if (banner) {
+    event.preventDefault();
+    selectSearchProduct(Number(banner.dataset.bannerProduct));
+  }
+});
+heroBannerCarousel.addEventListener('mouseenter', () => { heroBannerHovered = true; stopHeroBannerTimer(); });
+heroBannerCarousel.addEventListener('mouseleave', () => { heroBannerHovered = false; scheduleHeroBanner(); });
+heroBannerCarousel.addEventListener('focusin', () => { heroBannerFocused = true; stopHeroBannerTimer(); });
+heroBannerCarousel.addEventListener('focusout', event => {
+  if (!heroBannerCarousel.contains(event.relatedTarget)) {
+    heroBannerFocused = false;
+    scheduleHeroBanner();
+  }
+});
+heroBannerCarousel.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') { event.preventDefault(); setHeroBannerSlide(heroSlideIndex - 1); }
+  if (event.key === 'ArrowRight') { event.preventDefault(); setHeroBannerSlide(heroSlideIndex + 1); }
+});
+document.addEventListener('visibilitychange', scheduleHeroBanner);
 function applyWebsiteContent(){
   websiteContent = window.BarakahStore.getSiteContent();
   const { hero, productsSection, story, contact, branding } = websiteContent;
@@ -337,6 +441,7 @@ function applyWebsiteContent(){
   setBilingualContent(document.getElementById('heroWhatsAppLabel'), hero.whatsappLabel);
   document.getElementById('heroStats').innerHTML = hero.stats.map(stat => `
     <div class="hstat"><b>${escapeHtml(stat.value)}</b><span data-en="${escapeHtml(stat.en)}" data-bn="${escapeHtml(stat.bn)}">${escapeHtml(activeLang === 'en' ? stat.en : stat.bn)}</span></div>`).join('');
+  renderHeroBanners(hero.banners);
   setBilingualContent(document.getElementById('productsSectionTitle'), productsSection.title);
   setBilingualContent(document.getElementById('productsSectionIntro'), productsSection.intro);
   renderServices();

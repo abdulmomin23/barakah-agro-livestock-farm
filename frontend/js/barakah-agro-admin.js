@@ -16,6 +16,7 @@ const DB = {
 let nextProductId = Math.max(0, ...DB.products.map(p => p.id)) + 1;
 let nextCouponId = Math.max(0, ...DB.coupons.map(c => c.id)) + 1;
 let nextGalleryId = Math.max(0, ...DB.gallery.map(g => g.id)) + 1;
+let nextBannerId = Math.max(0, ...(DB.siteContent.hero.banners?.slides || []).map(banner => Number(banner.id) || 0), Number(DB.siteContent.hero.banners?.side?.id) || 0) + 1;
 
 const api = {
   async listProducts(){
@@ -185,6 +186,8 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-goto
 /* ============ WEBSITE CONTENT ============ */
 const websiteContentForm = $('#websiteContentForm');
 let websiteLogo = DB.siteContent.branding.logo || '';
+let bannerImageUpdates = new Map();
+let bannerImageProcessing = 0;
 let contentEditorDirty = false;
 let contentEditorConflict = false;
 function pairedContentField(label, path, values, textarea = false, customAttributes = {}){
@@ -216,12 +219,32 @@ function storyPointEditor(point, index){
     ${pairedContentField('Statement', '', point, false, { bn:'data-point-field="bn"', en:'data-point-field="en"' })}
   </article>`;
 }
+function heroBannerEditorItem(banner, type, index){
+  const id = Number(banner.id) || nextBannerId++;
+  const isSide = type === 'side';
+  return `<article class="content-item-editor hero-banner-editor-item" data-content-banner data-banner-type="${type}" data-id="${id}">
+    <div class="content-item-head"><strong>${isSide ? 'Right linked banner' : `Carousel slide ${index + 1}`}</strong><button class="btn btn-ghost content-remove" type="button" data-remove-banner>Remove banner</button></div>
+    <div class="banner-editor-image">
+      <img data-banner-preview src="${esc(banner.image || '')}" alt="Hero banner preview" ${banner.image ? '' : 'hidden'}>
+      <div class="banner-editor-empty" data-banner-empty ${banner.image ? 'hidden' : ''}>Upload a banner image to show it on the storefront.</div>
+      <label class="field">Banner image
+        <input type="file" accept="image/*" data-banner-image="${id}">
+      </label>
+    </div>
+    <div class="field banner-product-field"><label for="bannerProduct${id}">Link this banner to a product</label><select id="bannerProduct${id}" data-banner-product required>
+      <option value="">Select a product</option>
+      ${DB.products.map(product => `<option value="${Number(product.id)}" ${Number(banner.productId) === Number(product.id) ? 'selected' : ''}>${esc(product.name || product.en || `Product ${product.id}`)}${product.en && product.name ? ` / ${esc(product.en)}` : ''}</option>`).join('')}
+    </select></div>
+  </article>`;
+}
 function renderWebsiteContentEditor(){
   contentEditorDirty = false;
   contentEditorConflict = false;
   const content = DB.siteContent;
   const { hero, productsSection, services, story, contact, branding, gallerySection } = content;
   websiteLogo = branding.logo || '';
+  bannerImageUpdates = new Map();
+  nextBannerId = Math.max(0, ...(hero.banners?.slides || []).map(banner => Number(banner.id) || 0), Number(hero.banners?.side?.id) || 0) + 1;
   $('#websiteContentEditor').innerHTML = `
     <section class="panel content-editor-panel">
       <div class="panel-head"><h2>Home page introduction</h2></div>
@@ -234,6 +257,19 @@ function renderWebsiteContentEditor(){
           <div class="field"><label>Stat value</label><input data-stat-value value="${esc(stat.value)}"></div>
           ${pairedContentField('Stat label', '', stat, false, { bn:'data-stat-field="bn"', en:'data-stat-field="en"' })}
         </article>`).join('')}</div>
+      <div class="hero-banner-content-heading">
+        <div><h3>Hero banner layout</h3><p>With any banner saved, the regular hero text and order buttons are hidden. Leave both areas empty to restore the normal hero.</p></div>
+      </div>
+      <div class="hero-banner-content-heading">
+        <div><h3>Left carousel</h3><p>Add one or more image slides. Each banner links directly to the selected product.</p></div>
+        <button class="btn btn-ghost" type="button" id="addHeroSlide">+ Add slide</button>
+      </div>
+      <div class="content-item-list" id="heroSlideList">${(hero.banners?.slides || []).map((banner, index) => heroBannerEditorItem(banner, 'slide', index)).join('')}</div>
+      <div class="hero-banner-content-heading">
+        <div><h3>Right product banner</h3><p>Choose one image and the product page it should open.</p></div>
+        <button class="btn btn-ghost" type="button" id="addHeroSideBanner" ${hero.banners?.side ? 'hidden' : ''}>+ Add side banner</button>
+      </div>
+      <div class="content-item-list" id="heroSideBannerList">${hero.banners?.side ? heroBannerEditorItem(hero.banners.side, 'side', 0) : ''}</div>
     </section>
     <section class="panel content-editor-panel">
       <div class="panel-head"><h2>Products section</h2></div>
@@ -316,9 +352,15 @@ function renderSiteLogoPreview(){
   $('#siteLogoPreview').src = websiteLogo || 'barakah-logo-profile-circle.png';
 }
 websiteContentForm.addEventListener('click', event => {
-  if (event.target.closest('[data-remove-service],[data-remove-point],#addContentService,#addStoryPoint,#clearSiteLogo')) contentEditorDirty = true;
+  if (event.target.closest('[data-remove-service],[data-remove-point],[data-remove-banner],#addContentService,#addStoryPoint,#addHeroSlide,#addHeroSideBanner,#clearSiteLogo')) contentEditorDirty = true;
   if (event.target.closest('[data-remove-service]')) event.target.closest('[data-content-service]').remove();
   if (event.target.closest('[data-remove-point]')) event.target.closest('[data-content-point]').remove();
+  if (event.target.closest('[data-remove-banner]')) {
+    const row = event.target.closest('[data-content-banner]');
+    bannerImageUpdates.delete(Number(row.dataset.id));
+    if (row.dataset.bannerType === 'side') $('#addHeroSideBanner').hidden = false;
+    row.remove();
+  }
   if (event.target.closest('#addContentService')) {
     const list = $('#contentServicesList');
     list.insertAdjacentHTML('beforeend', serviceEditorItem({ id:Date.now(), bn:'', en:'', bnD:'', enD:'' }, list.children.length));
@@ -326,6 +368,17 @@ websiteContentForm.addEventListener('click', event => {
   if (event.target.closest('#addStoryPoint')) {
     const list = $('#contentStoryPoints');
     list.insertAdjacentHTML('beforeend', storyPointEditor({ bn:'', en:'' }, list.children.length));
+  }
+  if (event.target.closest('#addHeroSlide')) {
+    const list = $('#heroSlideList');
+    list.insertAdjacentHTML('beforeend', heroBannerEditorItem({ id:nextBannerId++, image:'', productId:'' }, 'slide', list.children.length));
+  }
+  if (event.target.closest('#addHeroSideBanner')) {
+    const list = $('#heroSideBannerList');
+    if (!list.querySelector('[data-content-banner]')) {
+      list.insertAdjacentHTML('beforeend', heroBannerEditorItem({ id:nextBannerId++, image:'', productId:'' }, 'side', 0));
+      $('#addHeroSideBanner').hidden = true;
+    }
   }
   if (event.target.closest('#clearSiteLogo')) {
     websiteLogo = '';
@@ -335,6 +388,28 @@ websiteContentForm.addEventListener('click', event => {
 });
 websiteContentForm.addEventListener('input', () => { contentEditorDirty = true; });
 websiteContentForm.addEventListener('change', async event => {
+  const bannerInput = event.target.closest('[data-banner-image]');
+  if (bannerInput && bannerInput.files?.[0]) {
+    contentEditorDirty = true;
+    const row = bannerInput.closest('[data-content-banner]');
+    const saveButton = websiteContentForm.querySelector('button[type="submit"]');
+    bannerImageProcessing += 1;
+    saveButton.disabled = true;
+    try {
+      const image = await readImageScaled(bannerInput.files[0]);
+      bannerImageUpdates.set(Number(row.dataset.id), image);
+      row.querySelector('[data-banner-preview]').src = image;
+      row.querySelector('[data-banner-preview]').hidden = false;
+      row.querySelector('[data-banner-empty]').hidden = true;
+    } catch (error) {
+      toast(`Could not load hero banner: ${error.message}`);
+      bannerInput.value = '';
+    } finally {
+      bannerImageProcessing -= 1;
+      saveButton.disabled = bannerImageProcessing > 0;
+    }
+    return;
+  }
   if (event.target.id !== 'siteLogoFile' || !event.target.files?.[0]) return;
   contentEditorDirty = true;
   try {
@@ -350,6 +425,7 @@ websiteContentForm.addEventListener('submit', async event => {
   const form = event.currentTarget;
   try {
     if (contentEditorConflict) throw new Error('Website content changed in another tab. Reopen this page before saving to avoid overwriting those changes.');
+    if (bannerImageProcessing) throw new Error('Wait for hero banner images to finish processing before saving.');
     const content = structuredClone(DB.siteContent);
     for (const [section, keys] of Object.entries({
       hero:['title','description','callLabel','whatsappLabel'],
@@ -380,6 +456,24 @@ websiteContentForm.addEventListener('submit', async event => {
       en:row.querySelector('[data-stat-field="en"]').value.trim(),
       id:index + 1
     }));
+    const savedBanners = new Map([
+      ...(DB.siteContent.hero.banners?.slides || []),
+      ...(DB.siteContent.hero.banners?.side ? [DB.siteContent.hero.banners.side] : [])
+    ].map(banner => [Number(banner.id), banner]));
+    const readBanner = row => {
+      const id = Number(row.dataset.id);
+      const image = bannerImageUpdates.get(id) || savedBanners.get(id)?.image || '';
+      if (!image) throw new Error(`Upload an image for ${row.querySelector('.content-item-head strong').textContent}.`);
+      const productId = Number(row.querySelector('[data-banner-product]').value);
+      if (!Number.isSafeInteger(productId) || !DB.products.some(product => Number(product.id) === productId)) {
+        throw new Error(`Select a valid product for ${row.querySelector('.content-item-head strong').textContent}.`);
+      }
+      return { id, image, productId };
+    };
+    content.hero.banners = {
+      slides:$$('#heroSlideList [data-content-banner]').map(readBanner),
+      side:$('#heroSideBannerList [data-content-banner]') ? readBanner($('#heroSideBannerList [data-content-banner]')) : null
+    };
     content.contact.phone = readContentField(form, 'contact.phone');
     content.contact.email = readContentField(form, 'contact.email');
     content.branding.logo = websiteLogo;

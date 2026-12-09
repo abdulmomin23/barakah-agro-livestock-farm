@@ -24,7 +24,8 @@
         { value:'১২+', bn:'বছরের কৃষি অভিজ্ঞতা', en:'Years of farming' },
         { value:'৮৫০+', bn:'সন্তুষ্ট পরিবার', en:'Happy families served' },
         { value:'১২০+', bn:'গবাদি পশু ও হাঁস-মুরগি', en:'Cattle & poultry' }
-      ]
+      ],
+      banners:{ slides:[], side:null }
     },
     productsSection:{
       title:{ bn:'খামার থেকে তাজা', en:'Fresh from the farm' },
@@ -145,6 +146,7 @@
       throw new Error('Shared website content is invalid.');
     } else {
       const mergedContent = mergeDefaults(defaultSiteContent, state.siteContent);
+      if (mergedContent.hero) delete mergedContent.hero.promotions;
       if (JSON.stringify(mergedContent) !== JSON.stringify(state.siteContent)) {
         state.siteContent = mergedContent;
         writeState(state);
@@ -170,10 +172,28 @@
     saveSiteContent(content){
       if (!content || typeof content !== 'object' || Array.isArray(content)
         || !Array.isArray(content.hero?.stats) || !Array.isArray(content.services?.items)
-        || !Array.isArray(content.story?.points) || !Array.isArray(content.gallery)) {
+        || !Array.isArray(content.hero?.banners?.slides) || !Array.isArray(content.story?.points)
+        || !Array.isArray(content.gallery)) {
         throw new TypeError('Website content is incomplete or invalid.');
       }
       const state = readState();
+      const bannerIds = new Set();
+      const productIds = new Set(state.products.map(product => Number(product.id)));
+      const banners = [...content.hero.banners.slides, ...(content.hero.banners.side ? [content.hero.banners.side] : [])];
+      banners.forEach(banner => {
+        const image = typeof banner?.image === 'string' ? banner.image.trim() : '';
+        const validImage = /^data:image\/[a-z0-9.+-]+;base64,/i.test(image) || /^https:\/\//i.test(image);
+        const productId = Number(banner?.productId);
+        if (!banner || !Number.isSafeInteger(Number(banner.id)) || Number(banner.id) < 1
+          || bannerIds.has(Number(banner.id)) || !validImage
+          || !Number.isSafeInteger(productId) || !productIds.has(productId)) {
+          throw new TypeError('Hero banners need a unique ID, image, and a valid linked product.');
+        }
+        bannerIds.add(Number(banner.id));
+      });
+      if (content.hero.banners.side !== null && !content.hero.banners.side) {
+        throw new TypeError('The side banner must be an image linked to a product or left empty.');
+      }
       state.siteContent = { ...clone(content), gallery:state.siteContent.gallery };
       writeState(state);
     },
