@@ -1,111 +1,95 @@
 /* =====================================================================
    BARAKAH AGRO — ADMIN PANEL
-   The data layer uses a browser-local shared store for the prototype.
    ===================================================================== */
 const taka = n => '৳' + Number(n).toLocaleString('en-IN');
-const initialSiteContent = window.BarakahStore.getSiteContent();
-
 const DB = {
-  products: window.BarakahStore.getProducts(),
-  orders: window.BarakahStore.getOrders(),
-  coupons: window.BarakahStore.getCoupons(),
-  paymentLinks: window.BarakahStore.getPaymentLinks(),
-  siteContent: initialSiteContent,
-  gallery: initialSiteContent.gallery
+  products:[],
+  orders:[],
+  coupons:[],
+  paymentLinks:{ bkash:'', nagad:'', rocket:'' },
+  siteContent:null,
+  gallery:[]
 };
-let nextProductId = Math.max(0, ...DB.products.map(p => p.id)) + 1;
-let nextCouponId = Math.max(0, ...DB.coupons.map(c => c.id)) + 1;
-let nextGalleryId = Math.max(0, ...DB.gallery.map(g => g.id)) + 1;
-let nextBannerId = Math.max(0, ...(DB.siteContent.hero.banners?.slides || []).map(banner => Number(banner.id) || 0), Number(DB.siteContent.hero.banners?.side?.id) || 0) + 1;
+let nextProductId = 1;
+let nextCouponId = 1;
+let nextGalleryId = 1;
+let nextBannerId = 1;
 
 const api = {
   async listProducts(){
-    DB.products.splice(0, DB.products.length, ...window.BarakahStore.getProducts());
+    DB.products.splice(0, DB.products.length, ...await window.BarakahApi.request('/api/admin/products'));
     nextProductId = Math.max(0, ...DB.products.map(p => p.id)) + 1;
     return structuredClone(DB.products);
   },
   async saveProduct(p){
-    const products = structuredClone(DB.products);
-    let saved;
-    if (p.id) {
-      const i = products.findIndex(x => x.id === p.id);
-      if (i < 0) throw new Error(`Product ${p.id} was not found.`);
-      products[i] = { ...products[i], ...p };
-      saved = products[i];
-    } else {
-      saved = { ...p, id: nextProductId++ };
-      products.push(saved);
-    }
-    window.BarakahStore.saveProducts(products);
-    DB.products.splice(0, DB.products.length, ...products);
+    const { id, ...product } = p;
+    const saved = await window.BarakahApi.request(
+      id ? `/api/admin/products/${id}` : '/api/admin/products',
+      { method:id ? 'PUT' : 'POST', body:product }
+    );
+    const index = DB.products.findIndex(item => item.id === saved.id);
+    if (index < 0) DB.products.push(saved);
+    else DB.products[index] = saved;
+    nextProductId = Math.max(nextProductId, saved.id + 1);
     return saved;
   },
   async deleteProduct(id){
-    const products = DB.products.filter(x => x.id !== id);
-    window.BarakahStore.saveProducts(products);
-    DB.products.splice(0, DB.products.length, ...products);
+    await window.BarakahApi.request(`/api/admin/products/${id}`, { method:'DELETE' });
+    DB.products.splice(0, DB.products.length, ...DB.products.filter(item => item.id !== id));
   },
-  async listOrders(){ DB.orders.splice(0, DB.orders.length, ...window.BarakahStore.getOrders()); return structuredClone(DB.orders); },
+  async listOrders(){
+    DB.orders.splice(0, DB.orders.length, ...await window.BarakahApi.request('/api/admin/orders'));
+    return structuredClone(DB.orders);
+  },
   async listCoupons(){
-    DB.coupons.splice(0, DB.coupons.length, ...window.BarakahStore.getCoupons());
+    DB.coupons.splice(0, DB.coupons.length, ...await window.BarakahApi.request('/api/admin/coupons'));
     nextCouponId = Math.max(0, ...DB.coupons.map(c => c.id)) + 1;
     return structuredClone(DB.coupons);
   },
   async saveCoupon(coupon){
-    const coupons = structuredClone(DB.coupons);
-    if (coupons.some(item => item.code.toUpperCase() === coupon.code.toUpperCase() && item.id !== coupon.id)) {
-      throw new Error('That coupon code already exists.');
-    }
-    let saved;
-    if (coupon.id) {
-      const index = coupons.findIndex(item => item.id === coupon.id);
-      if (index < 0) throw new Error(`Coupon ${coupon.id} was not found.`);
-      coupons[index] = { ...coupons[index], ...coupon };
-      saved = coupons[index];
-    } else {
-      saved = { ...coupon, id:nextCouponId++ };
-      coupons.push(saved);
-    }
-    window.BarakahStore.saveCoupons(coupons);
-    DB.coupons.splice(0, DB.coupons.length, ...coupons);
-    return structuredClone(saved);
+    const { id, ...data } = coupon;
+    const saved = await window.BarakahApi.request(
+      id ? `/api/admin/coupons/${id}` : '/api/admin/coupons',
+      { method:id ? 'PUT' : 'POST', body:data }
+    );
+    const index = DB.coupons.findIndex(item => item.id === saved.id);
+    if (index < 0) DB.coupons.push(saved);
+    else DB.coupons[index] = saved;
+    nextCouponId = Math.max(nextCouponId, saved.id + 1);
+    return saved;
   },
   async deleteCoupon(id){
-    const coupons = DB.coupons.filter(item => item.id !== id);
-    window.BarakahStore.saveCoupons(coupons);
-    DB.coupons.splice(0, DB.coupons.length, ...coupons);
+    await window.BarakahApi.request(`/api/admin/coupons/${id}`, { method:'DELETE' });
+    DB.coupons.splice(0, DB.coupons.length, ...DB.coupons.filter(item => item.id !== id));
   },
   async savePaymentLinks(links){
-    window.BarakahStore.savePaymentLinks(links);
-    DB.paymentLinks = structuredClone(links);
+    DB.paymentLinks = await window.BarakahApi.request('/api/admin/payment-links', { method:'PUT', body:links });
   },
   async saveSiteContent(content){
-    window.BarakahStore.saveSiteContent(content);
-    DB.siteContent = window.BarakahStore.getSiteContent();
+    DB.siteContent = await window.BarakahApi.request('/api/admin/site-content', { method:'PUT', body:content });
   },
   async setOrderStatus(id, status){
-    const o = DB.orders.find(x => x.id === id);
-    if (!o) return;
-    const updated = window.BarakahStore.setOrderStatus(id, status);
-    Object.assign(o, updated);
-    return o;
+    const updated = await window.BarakahApi.request(`/api/admin/orders/${id}/status`, { method:'PATCH', body:{ status } });
+    const index = DB.orders.findIndex(order => order.id === id);
+    if (index < 0) DB.orders.push(updated);
+    else DB.orders[index] = updated;
+    return updated;
   },
   async setInquiryStatus(id, status){
-    const inquiry = DB.orders.find(item => item.id === id);
-    if (!inquiry) throw new Error(`Inquiry ${id} was not found in the admin view.`);
-    const updated = window.BarakahStore.setInquiryStatus(id, status);
-    Object.assign(inquiry, updated);
-    return inquiry;
+    const updated = await window.BarakahApi.request(`/api/admin/inquiries/${id}/status`, { method:'PATCH', body:{ status } });
+    const index = DB.orders.findIndex(order => order.id === id);
+    if (index < 0) DB.orders.push(updated);
+    else DB.orders[index] = updated;
+    return updated;
   },
   async listGallery(){
-    DB.siteContent = window.BarakahStore.getSiteContent();
     DB.gallery.splice(0, DB.gallery.length, ...DB.siteContent.gallery);
     nextGalleryId = Math.max(0, ...DB.gallery.map(g => g.id)) + 1;
     return structuredClone(DB.gallery);
   },
   async saveGallery(){
-    window.BarakahStore.saveGallery(DB.gallery);
-    DB.siteContent = window.BarakahStore.getSiteContent();
+    DB.gallery = await window.BarakahApi.request('/api/admin/gallery', { method:'PUT', body:DB.gallery });
+    DB.siteContent.gallery = structuredClone(DB.gallery);
   },
   async addGallery(item){
     const galleryItem = { ...item, id:nextGalleryId++, cls:'gExtra' };
@@ -156,15 +140,57 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(
 
 /* ============ LOGIN ============ */
 const loginScreen = $('#loginScreen');
-$('#loginForm').addEventListener('submit', e => {
-  e.preventDefault();
+const loginForm = $('#loginForm');
+const loginError = $('#loginError');
+async function showAuthenticatedAdmin(){
+  const data = await window.BarakahApi.loadAdmin();
+  DB.products = data.products;
+  DB.orders = data.orders;
+  DB.coupons = data.coupons;
+  DB.paymentLinks = data.paymentLinks;
+  DB.siteContent = data.siteContent;
+  DB.gallery = data.siteContent.gallery;
+  nextProductId = Math.max(0, ...DB.products.map(item => item.id)) + 1;
+  nextCouponId = Math.max(0, ...DB.coupons.map(item => item.id)) + 1;
+  nextGalleryId = Math.max(0, ...DB.gallery.map(item => item.id)) + 1;
+  nextBannerId = Math.max(0, ...(DB.siteContent.hero.banners?.slides || []).map(item => Number(item.id) || 0), Number(DB.siteContent.hero.banners?.side?.id) || 0) + 1;
   loginScreen.style.display = 'none';
   $('#app').removeAttribute('aria-hidden');
-  renderAll();
+  await renderAll();
   renderWebsiteContentEditor();
   toast('Welcome back, Farm Manager');
+}
+loginForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const submit = loginForm.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  loginError.hidden = true;
+  try {
+    await window.BarakahApi.login($('#loginUser').value.trim(), $('#loginPass').value);
+    await showAuthenticatedAdmin();
+  } catch (error) {
+    loginError.textContent = `Sign-in failed: ${error.message}`;
+    loginError.hidden = false;
+  } finally {
+    submit.disabled = false;
+  }
 });
-$('#logoutBtn').addEventListener('click', () => { loginScreen.style.display = 'flex'; $('#app').setAttribute('aria-hidden', 'true'); });
+$('#logoutBtn').addEventListener('click', async () => {
+  try {
+    await window.BarakahApi.logout();
+  } catch (error) {
+    toast(`Could not sign out: ${error.message}`);
+    return;
+  }
+  loginScreen.style.display = 'flex';
+  $('#app').setAttribute('aria-hidden', 'true');
+});
+window.addEventListener('barakah:auth-expired', () => {
+  loginScreen.style.display = 'flex';
+  $('#app').setAttribute('aria-hidden', 'true');
+  loginError.textContent = 'Your admin session expired. Please sign in again.';
+  loginError.hidden = false;
+});
 
 /* ============ SIDEBAR / NAV ============ */
 const sidebar = $('#sidebar'), overlay = $('#sidebarOverlay'), hamburger = $('#hamburger');
@@ -185,7 +211,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-goto
 
 /* ============ WEBSITE CONTENT ============ */
 const websiteContentForm = $('#websiteContentForm');
-let websiteLogo = DB.siteContent.branding.logo || '';
+let websiteLogo = '';
 let bannerImageUpdates = new Map();
 let bannerImageProcessing = 0;
 let contentEditorDirty = false;
@@ -684,7 +710,7 @@ async function renderCoupons(){
     </tr>`).join('') : '<tr><td colspan="4" class="table-empty">No coupons yet. Add one to offer a checkout discount.</td></tr>';
 }
 function renderPaymentLinks(){
-  const links = window.BarakahStore.getPaymentLinks();
+  const links = DB.paymentLinks;
   $('#bkashPaymentLink').value = links.bkash;
   $('#nagadPaymentLink').value = links.nagad;
   $('#rocketPaymentLink').value = links.rocket;
@@ -1142,27 +1168,33 @@ async function renderAll(){
   await Promise.all([renderDashboard(), renderProducts(), renderOrders(), renderInquiries(), renderCoupons(), renderGallery()]);
   renderPaymentLinks();
 }
-window.addEventListener('storage', event => {
-  if (event.key !== window.BarakahStore.key || $('#app').getAttribute('aria-hidden') === 'true') return;
+window.addEventListener('focus', async () => {
+  if ($('#app').getAttribute('aria-hidden') === 'true') return;
   try {
-    DB.products.splice(0, DB.products.length, ...window.BarakahStore.getProducts());
-    DB.orders.splice(0, DB.orders.length, ...window.BarakahStore.getOrders());
-    DB.coupons.splice(0, DB.coupons.length, ...window.BarakahStore.getCoupons());
-    const latestSiteContent = window.BarakahStore.getSiteContent();
-    const contentChanged = JSON.stringify(latestSiteContent) !== JSON.stringify(DB.siteContent);
+    const data = await window.BarakahApi.loadAdmin();
+    const contentChanged = JSON.stringify(data.siteContent) !== JSON.stringify(DB.siteContent);
     if (contentChanged && $('#page-content').classList.contains('active') && contentEditorDirty) {
       contentEditorConflict = true;
       toast('Website content changed in another tab. Reopen Website Content before saving.');
-    } else {
-      DB.siteContent = latestSiteContent;
-      if (contentChanged && $('#page-content').classList.contains('active')) renderWebsiteContentEditor();
+      return;
     }
-    DB.gallery.splice(0, DB.gallery.length, ...latestSiteContent.gallery);
-    nextGalleryId = Math.max(0, ...DB.gallery.map(item => item.id)) + 1;
-    DB.paymentLinks = window.BarakahStore.getPaymentLinks();
-    nextProductId = Math.max(0, ...DB.products.map(p => p.id)) + 1;
-    renderAll().catch(error => toast(`Could not refresh shared data: ${error.message}`));
+    Object.assign(DB, {
+      products:data.products,
+      orders:data.orders,
+      coupons:data.coupons,
+      paymentLinks:data.paymentLinks,
+      siteContent:data.siteContent,
+      gallery:data.siteContent.gallery
+    });
+    if (contentChanged && $('#page-content').classList.contains('active')) renderWebsiteContentEditor();
+    await renderAll();
   } catch (error) {
-    toast(`Could not read shared data: ${error.message}`);
+    toast(`Could not refresh dashboard data: ${error.message}`);
   }
+});
+window.BarakahApi.checkSession().then(session => {
+  if (session.authenticated) return showAuthenticatedAdmin();
+}).catch(error => {
+  loginError.textContent = `Backend is not available: ${error.message}`;
+  loginError.hidden = false;
 });

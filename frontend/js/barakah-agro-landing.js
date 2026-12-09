@@ -1,3 +1,15 @@
+;(async () => {
+  try {
+    await window.BarakahStore.ready;
+  } catch (error) {
+    const notice = document.createElement('p');
+    notice.setAttribute('role', 'alert');
+    notice.style.cssText = 'position:fixed;z-index:9999;inset:1rem 1rem auto;padding:1rem;background:#fff0ef;color:#762d25;border:1px solid #d88;border-radius:8px';
+    notice.textContent = `The farm website could not connect to its backend: ${error.message}`;
+    document.body.prepend(notice);
+    console.error('Could not load storefront data:', error);
+    return;
+  }
 /* ---------- Bilingual toggle (BN default) ---------- */
 const btnBn = document.getElementById('btnBn');
 const btnEn = document.getElementById('btnEn');
@@ -550,6 +562,9 @@ function showShopToast(message){
   clearTimeout(shopToastTimer);
   shopToastTimer = setTimeout(() => shopToast.classList.remove('show'), 2600);
 }
+window.addEventListener('barakah:tracking-storage-error', event => {
+  showShopToast(tr(`অর্ডার সংরক্ষিত হয়েছে, তবে ট্র্যাকিং সংরক্ষণ করা যায়নি: ${event.detail}`, `Order saved, but tracking could not be saved: ${event.detail}`));
+});
 function tr(bn, en){ return activeLang === 'en' ? en : bn; }
 function escapeHtml(value){
   return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -591,6 +606,7 @@ function orderStatusLabel(status, language = activeLang){
   const labels = {
     pending:['নিশ্চিতকরণের অপেক্ষায়', 'Awaiting confirmation'],
     confirmed:['নিশ্চিত হয়েছে', 'Confirmed'],
+    processing:['প্রক্রিয়াধীন', 'Processing'],
     delivered:['ডেলিভারি সম্পন্ন', 'Delivered'],
     cancelled:['বাতিল', 'Cancelled']
   };
@@ -1227,7 +1243,7 @@ document.addEventListener('keydown', event => {
 });
 document.getElementById('cartSuccessBtn').addEventListener('click', closeCart);
 
-cartCheckout.addEventListener('submit', event => {
+cartCheckout.addEventListener('submit', async event => {
   event.preventDefault();
   cartMsg.style.display = 'none';
   const name = document.getElementById('cName').value.trim();
@@ -1312,8 +1328,10 @@ cartCheckout.addEventListener('submit', event => {
     };
   }).filter(Boolean);
   let savedOrder;
+  const submitButton = cartCheckout.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
   try {
-    savedOrder = window.BarakahStore.addOrder({
+    savedOrder = await window.BarakahStore.addOrder({
       customer:name,
       phone,
       address,
@@ -1343,10 +1361,12 @@ cartCheckout.addEventListener('submit', event => {
       date:(() => { const today = new Date(); return `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`; })()
     });
   } catch (error) {
+    submitButton.disabled = false;
     cartMsg.textContent = tr(`অর্ডারটি সংরক্ষণ করা যায়নি: ${error.message}`, `Could not save the order: ${error.message}`);
     cartMsg.style.display = 'block';
     return;
   }
+  submitButton.disabled = false;
   currentSuccessOrder = savedOrder;
   renderOrderSuccess(savedOrder, activeLang);
   try {
@@ -1375,7 +1395,7 @@ cartCheckout.addEventListener('submit', event => {
     cartSuccess.classList.add('show');
     renderCart();
     try {
-      const target = buildPaymentUrl(destination, savedOrder, paymentDueNow, paymentPlanPercent);
+      const target = buildPaymentUrl(destination, savedOrder, savedOrder.paymentDueNow, savedOrder.paymentPlanPercent);
       window.location.assign(target);
       return;
     } catch (error) {
@@ -1389,29 +1409,38 @@ cartCheckout.addEventListener('submit', event => {
   cartPage.classList.add('order-success-open');
 });
 window.addEventListener('storage', event => {
-  if (event.key === window.BarakahStore.key) {
-    try {
-      applyWebsiteContent();
-      if (appliedCoupon) {
-        appliedCoupon = findActiveCoupon(appliedCoupon.code);
-        if (!appliedCoupon) setCouponMessage(tr('এই কুপনটি আর চালু নেই।', 'This coupon is no longer active.'), true);
-      }
-      refreshSharedProducts();
-      renderOrderNotifications();
-      showShopToast(tr('পণ্য, কুপন ও অর্ডারের তথ্য আপডেট হয়েছে', 'Products, coupons, and order data updated'));
-    } catch (error) {
-      showShopToast(tr(`তথ্য আপডেট করা যায়নি: ${error.message}`, `Could not refresh data: ${error.message}`));
-    }
-  } else if (event.key === SAVED_ADDRESSES_KEY) {
+  if (event.key === SAVED_ADDRESSES_KEY) {
     renderSavedAddressSuggestions();
   } else if (event.key === CUSTOMER_ORDER_IDS_KEY || event.key === CUSTOMER_ORDER_READ_KEY) {
     renderOrderNotifications();
   }
 });
+window.addEventListener('barakah:data-updated', () => {
+  try {
+    applyWebsiteContent();
+    if (appliedCoupon) {
+      appliedCoupon = findActiveCoupon(appliedCoupon.code);
+      if (!appliedCoupon) setCouponMessage(tr('এই কুপনটি আর চালু নেই।', 'This coupon is no longer active.'), true);
+    }
+    refreshSharedProducts();
+  } catch (error) {
+    showShopToast(tr(`তথ্য আপডেট করা যায়নি: ${error.message}`, `Could not refresh data: ${error.message}`));
+  }
+});
+window.setInterval(() => {
+  window.BarakahStore.refreshPublic().catch(error => {
+    showShopToast(tr(`তথ্য আপডেট করা যায়নি: ${error.message}`, `Could not refresh data: ${error.message}`));
+  });
+  window.BarakahStore.refreshCustomerOrders().then(renderOrderNotifications).catch(error => {
+    showShopToast(tr(`অর্ডারের অবস্থা আপডেট করা যায়নি: ${error.message}`, `Could not refresh order statuses: ${error.message}`));
+  });
+}, 30000);
 refreshAddressOptions();
 loadCart();
 renderCart();
-renderOrderNotifications();
+window.BarakahStore.refreshCustomerOrders().then(renderOrderNotifications).catch(error => {
+  orderNotificationList.innerHTML = `<p class="notification-empty">${tr('বিজ্ঞপ্তি লোড করা যায়নি:', 'Could not load notifications:')} ${escapeHtml(error.message)}</p>`;
+});
 
 /* ---------- Order form ---------- */
 const form = document.getElementById('orderForm');
@@ -1430,7 +1459,7 @@ function showInquirySuccess(){
     inquiryToastHideTimer = setTimeout(() => { inquirySuccessToast.hidden = true; }, 300);
   }, 2800);
 }
-form.addEventListener('submit', e => {
+form.addEventListener('submit', async e => {
   e.preventDefault();
   const name = form.name.value.trim();
   const phone = form.phone.value.trim();
@@ -1442,13 +1471,15 @@ form.addEventListener('submit', e => {
       || tr('অনুগ্রহ করে নাম ও সঠিক ফোন নম্বর দিন।', 'Please provide your name and a valid phone number.');
     return;
   }
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
   try {
     const selectedProduct = products.find(item => String(item.id) === form.product.value);
     const product = selectedProduct
       ? (activeLang === 'en' ? selectedProduct.en : selectedProduct.bn)
       : (form.product.value === 'service' ? tr('লাইভস্টক সেবা', 'Livestock service') : tr('অন্যান্য', 'Other'));
     const message = form.message.value.trim();
-    window.BarakahStore.addOrder({
+    await window.BarakahStore.addOrder({
       customer:name,
       phone,
       address:'',
@@ -1467,5 +1498,8 @@ form.addEventListener('submit', e => {
   } catch (error) {
     formErr.textContent = `${tr('বার্তা সংরক্ষণ করা যায়নি', 'Could not save your inquiry')}: ${error.message}`;
     formErr.style.display = 'block';
+  } finally {
+    submitButton.disabled = false;
   }
 });
+})();

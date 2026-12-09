@@ -25,7 +25,8 @@
     <label for="loginPass">Password</label>
     <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" required>
     <button type="submit" class="login-btn">Sign in to dashboard</button>
-    <p class="login-note">Demo build — enter any username and password.</p>
+    <p class="login-note">Use the admin credentials configured on the backend server.</p>
+    <p class="login-note" id="loginError" role="alert" hidden></p>
   </form>
 </div>
 
@@ -307,7 +308,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="frontend/js/barakah-shared-store.js"></script>
+<script src="frontend/js/barakah-api.js"></script>
 
 <script src="frontend/js/barakah-agro-admin.js"></script>
 </body>
