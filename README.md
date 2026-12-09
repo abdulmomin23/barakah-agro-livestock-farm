@@ -39,6 +39,10 @@ The admin credentials are `BARAKAH_ADMIN_USERNAME` and `BARAKAH_ADMIN_PASSWORD` 
 
 For backend tests, install the runtime and development dependencies with `pip install -r requirements.txt -r requirements-dev.txt`, then run `python3 -m pytest`.
 
+## Publish the website
+
+The project includes a Render Blueprint in `render.yaml`. Create a Render account, connect the GitHub repository, and create a new Blueprint from it. During setup, enter `BARAKAH_ADMIN_USERNAME`, `BARAKAH_ADMIN_PASSWORD`, and the Supabase PostgreSQL connection URL as private environment values; Render generates `BARAKAH_SECRET_KEY` and configures HTTPS. Render then provides a public `onrender.com` URL for the storefront and admin panel. Do not commit `.env` or paste secrets into source files. A free web service may spin down while idle.
+
 ## Backend and production notes
 
 - Products, orders and inquiries, coupons, payment links, gallery and website content are stored in Supabase PostgreSQL and shared across visitors and admin sessions when `BARAKAH_DATABASE_URL` is configured.
