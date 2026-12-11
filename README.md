@@ -45,7 +45,7 @@ The project includes a Render Blueprint in `render.yaml`. Create a Render accoun
 
 ### GitHub Pages (static showcase)
 
-To publish the storefront on GitHub Pages, open the repository's **Settings → Pages**, choose **Deploy from a branch**, select the `main` branch and `/ (root)`, then save. The root `index.html` opens the storefront, which loads the checked-in sample catalog and website content if the API is unavailable. GitHub Pages is static hosting, so admin features and order/inquiry form submissions need the Render deployment above; customers can still contact the farm by phone or WhatsApp.
+To publish the storefront on GitHub Pages, open the repository's **Settings → Pages**, choose **Deploy from a branch**, select the `main` branch and `/ (root)`, then save. The root `index.html` opens the storefront, which loads the checked-in sample catalog and website content if the API is unavailable. On static hosting, checkout and inquiries open a prefilled WhatsApp message for the customer to send; orders are not saved or tracked on the site, and admin features require the Render deployment above.
 
 ## Backend and production notes
 

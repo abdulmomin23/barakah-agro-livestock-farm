@@ -8,6 +8,7 @@
     paymentLinks:{ bkash:'', nagad:'', rocket:'' },
     customerOrders:[]
   };
+  let staticMode = false;
 
   function readCookie(name){
     const cookie = document.cookie.split('; ').find(item => item.startsWith(`${name}=`));
@@ -57,6 +58,7 @@
     let data;
     try {
       data = await request('/api/public/bootstrap');
+      staticMode = false;
     } catch (error) {
       if (error.status !== 404) throw error;
       const response = await fetch(new URL('backend/seed.json', document.baseURI));
@@ -64,6 +66,7 @@
         throw new Error(`Could not load static storefront data (${response.status}).`);
       }
       const seed = await response.json();
+      staticMode = true;
       data = {
         products:seed.products,
         siteContent:seed.siteContent,
@@ -80,6 +83,7 @@
   }
 
   async function refreshCustomerOrders(){
+    if (staticMode) return [];
     const tokens = readCustomerTokens();
     const entries = Object.entries(tokens);
     const orders = await Promise.all(entries.map(async ([id, token]) => {
@@ -94,6 +98,7 @@
 
   const store = {
     ready:Promise.resolve(),
+    isStaticMode(){ return staticMode; },
     refreshPublic,
     refreshCustomerOrders,
     getProducts(){ return structuredClone(publicState.products); },
@@ -102,6 +107,7 @@
     getPaymentLinks(){ return structuredClone(publicState.paymentLinks); },
     getOrders(){ return structuredClone(publicState.customerOrders); },
     async addOrder(order){
+      if (staticMode) throw new Error('Orders on this static site must be sent through WhatsApp.');
       const saved = await request('/api/orders', { method:'POST', body:order });
       if (saved.customerToken && saved.kind !== 'inquiry') {
         try {

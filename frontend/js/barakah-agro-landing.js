@@ -15,6 +15,24 @@ const btnBn = document.getElementById('btnBn');
 const btnEn = document.getElementById('btnEn');
 let activeLang = 'bn';
 let currentSuccessOrder = null;
+function updateStaticOrderLabels(){
+  if (!window.BarakahStore.isStaticMode()) return;
+  const labels = [
+    ['#cartSubmitBtn span', 'হোয়াটসঅ্যাপে অর্ডার পাঠান', 'Send order on WhatsApp'],
+    ['#contactSubmitLabel', 'হোয়াটসঅ্যাপে পাঠান', 'Send on WhatsApp']
+  ];
+  labels.forEach(([selector, bn, en]) => {
+    const label = document.querySelector(selector);
+    label.dataset.bn = bn;
+    label.dataset.en = en;
+    label.textContent = activeLang === 'en' ? en : bn;
+  });
+  const note = document.querySelector('.cart-note');
+  note.dataset.bn = 'WhatsApp-এ খোলা বার্তাটি দেখে Send চাপলে অর্ডারটি যাবে।';
+  note.dataset.en = 'Review the WhatsApp message and press Send to place your order.';
+  note.textContent = activeLang === 'en' ? note.dataset.en : note.dataset.bn;
+  document.querySelectorAll('a[href="barakah-agro-admin.html"]').forEach(link => { link.hidden = true; });
+}
 function setLang(lang){
   activeLang = lang;
   document.querySelectorAll('[data-en][data-bn]').forEach(el => {
@@ -27,6 +45,7 @@ function setLang(lang){
   btnBn.classList.toggle('active', lang === 'bn');
   btnEn.classList.toggle('active', lang === 'en');
   if (typeof applyWebsiteContent === 'function') applyWebsiteContent();
+  updateStaticOrderLabels();
   if (typeof refreshAddressOptions === 'function') refreshAddressOptions();
   if (typeof renderProductGrid === 'function') renderProductGrid();
   if (typeof renderCart === 'function') renderCart();
@@ -516,6 +535,7 @@ function applyWebsiteContent(){
   document.getElementById('footerInstagramLink').href = branding.social.instagram;
   document.getElementById('footerYoutubeLink').href = branding.social.youtube;
   renderGalleryContent();
+  updateStaticOrderLabels();
 }
 applyWebsiteContent();
 
@@ -543,6 +563,7 @@ const CUSTOMER_ORDER_IDS_KEY = 'barakahAgroCustomerOrderIdsV1';
 const CUSTOMER_ORDER_READ_KEY = 'barakahAgroCustomerOrderReadV1';
 const SAVED_ADDRESSES_KEY = 'barakahAgroSavedAddressesV1';
 const orderNotificationsControl = document.querySelector('.notification-control');
+orderNotificationsControl.hidden = window.BarakahStore.isStaticMode();
 const orderNotificationsBtn = document.getElementById('orderNotificationsBtn');
 const orderNotificationBadge = document.getElementById('orderNotificationBadge');
 const orderNotificationPanel = document.getElementById('orderNotificationPanel');
@@ -561,6 +582,13 @@ function showShopToast(message){
   shopToast.classList.add('show');
   clearTimeout(shopToastTimer);
   shopToastTimer = setTimeout(() => shopToast.classList.remove('show'), 2600);
+}
+function openWhatsAppMessage(message){
+  const digits = String(websiteContent.contact.phone || '').replace(/\D/g, '');
+  const number = digits.startsWith('880') ? digits
+    : digits.startsWith('0') || digits.length === 11 ? `88${digits}` : digits;
+  if (!number) throw new Error('The farm WhatsApp number is not configured.');
+  window.location.assign(`https://wa.me/${number}?text=${encodeURIComponent(message)}`);
 }
 window.addEventListener('barakah:tracking-storage-error', event => {
   showShopToast(tr(`অর্ডার সংরক্ষিত হয়েছে, তবে ট্র্যাকিং সংরক্ষণ করা যায়নি: ${event.detail}`, `Order saved, but tracking could not be saved: ${event.detail}`));
@@ -633,6 +661,7 @@ function notificationOrderItems(order, language = activeLang){
 }
 function renderOrderNotifications(){
   orderNotificationBadge.hidden = true;
+  if (window.BarakahStore.isStaticMode()) return;
   try {
     const ids = readCustomerOrderIds();
     const readStatuses = readCustomerOrderStatuses();
@@ -1245,6 +1274,7 @@ document.getElementById('cartSuccessBtn').addEventListener('click', closeCart);
 
 cartCheckout.addEventListener('submit', async event => {
   event.preventDefault();
+  const staticStorefront = window.BarakahStore.isStaticMode();
   cartMsg.style.display = 'none';
   const name = document.getElementById('cName').value.trim();
   const phone = document.getElementById('cPhone').value.trim();
@@ -1267,7 +1297,7 @@ cartCheckout.addEventListener('submit', async event => {
   const transactionId = document.getElementById('cTxn').value.trim();
   const enteredCouponCode = document.getElementById('cCoupon').value.trim().toUpperCase();
   let coupon = null;
-  if (enteredCouponCode) {
+  if (enteredCouponCode && !staticStorefront) {
     if (!appliedCoupon || appliedCoupon.code.toUpperCase() !== enteredCouponCode) {
       cartMsg.textContent = tr('অর্ডারের আগে কুপন কোডটি প্রয়োগ করুন।', 'Apply the coupon code before placing the order.');
       cartMsg.style.display = 'block';
@@ -1282,7 +1312,7 @@ cartCheckout.addEventListener('submit', async event => {
       return;
     }
   }
-  if (payment === 'mobile' && hasUnpricedItems()) {
+  if (!staticStorefront && payment === 'mobile' && hasUnpricedItems()) {
     cartMsg.textContent = tr('মোবাইল পেমেন্টের আগে সব পণ্যের দাম নিশ্চিত করতে হবে।', 'All product prices must be confirmed before mobile payment.');
     cartMsg.style.display = 'block';
     return;
@@ -1292,13 +1322,13 @@ cartCheckout.addEventListener('submit', async event => {
   const deliveryCharge = district === 'Mymensingh' ? 100 : 150;
   const total = hasUnpricedItems() ? null : totals.subtotal + deliveryCharge - discount;
   const paymentPlanPercent = payment === 'mobile' ? Number(document.getElementById('paymentPlan').value) : null;
-  if (payment === 'mobile' && ![25, 50, 100].includes(paymentPlanPercent)) {
+  if (!staticStorefront && payment === 'mobile' && ![25, 50, 100].includes(paymentPlanPercent)) {
     cartMsg.textContent = tr('মোবাইল পেমেন্টের জন্য ২৫%, ৫০% বা সম্পূর্ণ পেমেন্ট বেছে নিন।', 'Choose 25%, 50%, or full payment for mobile banking.');
     cartMsg.style.display = 'block';
     return;
   }
   let destination = '';
-  if (payment === 'mobile') {
+  if (payment === 'mobile' && !staticStorefront) {
     if (total === null) {
       cartMsg.textContent = tr('মোবাইল পেমেন্টের আগে মোট দাম নিশ্চিত করতে হবে।', 'The total must be confirmed before mobile payment.');
       cartMsg.style.display = 'block';
@@ -1312,7 +1342,9 @@ cartCheckout.addEventListener('submit', async event => {
       return;
     }
   }
-  const paymentDueNow = payment === 'mobile' ? Math.round(total * paymentPlanPercent) / 100 : null;
+  const paymentDueNow = payment === 'mobile' && total !== null && paymentPlanPercent
+    ? Math.round(total * paymentPlanPercent) / 100
+    : null;
   const orderLines = cart.map(item => {
     const p = products.find(product => product.id === item.productId);
     if (!p) return null;
@@ -1327,6 +1359,44 @@ cartCheckout.addEventListener('submit', async event => {
       lineTotal:p.num === null ? null : p.num * item.quantity
     };
   }).filter(Boolean);
+  if (staticStorefront) {
+    const unitLabels = { L:tr('লিটার', 'L'), litre:tr('লিটার', 'L'), kg:tr('কেজি', 'kg'), pc:tr('টি', 'pc') };
+    const itemLines = orderLines.map(item => {
+      const quantity = new Intl.NumberFormat(activeLang === 'en' ? 'en-BD' : 'bn-BD').format(item.quantity);
+      const price = item.lineTotal === null ? tr('দাম নিশ্চিত হবে', 'Price to be confirmed') : formatTaka(item.lineTotal);
+      return `• ${item.name} × ${quantity} ${unitLabels[item.unit] || item.unit} — ${price}`;
+    });
+    const locationNames = activeLang === 'en'
+      ? [thana, district, division]
+      : [thanaLocation.bnName, districtLocation.bnName, divisionLocation.bnName];
+    const paymentDetails = payment === 'mobile'
+      ? `${providerName || provider} — ${tr('পেমেন্টের তথ্য খামার WhatsApp-এ নিশ্চিত করবে; এই সাইটে পেমেন্ট হয়নি।', 'confirm payment details with the farm on WhatsApp; no payment was processed on this site.')}`
+      : tr('ক্যাশ অন ডেলিভারি', 'Cash on delivery');
+    const whatsappOrder = [
+      tr('বারাকাহ এগ্রোতে নতুন অর্ডার', 'New order for Barakah Agro'),
+      '',
+      `${tr('নাম', 'Name')}: ${name}`,
+      `${tr('ফোন', 'Phone')}: ${phone}`,
+      `${tr('ডেলিভারির ঠিকানা', 'Delivery address')}: ${address}`,
+      `${tr('এলাকা', 'Area')}: ${locationNames.join(', ')}`,
+      '',
+      `${tr('পণ্যসমূহ', 'Items')}:`,
+      ...itemLines,
+      `${tr('ডেলিভারি চার্জ', 'Delivery charge')}: ${formatTaka(deliveryCharge)}`,
+      ...(enteredCouponCode ? [`${tr('কুপন কোড (যাচাই সাপেক্ষে)', 'Coupon code (subject to confirmation)')}: ${enteredCouponCode}`] : []),
+      `${tr('আনুমানিক মোট (খামার নিশ্চিত করবে)', 'Estimated total (subject to farm confirmation)')}: ${total === null ? tr('দাম নিশ্চিত হবে', 'Price to be confirmed') : formatTaka(total)}`,
+      `${tr('পেমেন্ট', 'Payment')}: ${paymentDetails}`,
+      '',
+      tr('অনুগ্রহ করে অর্ডার ও চূড়ান্ত দাম নিশ্চিত করুন।', 'Please confirm this order and the final total.')
+    ].join('\n');
+    try {
+      openWhatsAppMessage(whatsappOrder);
+    } catch (error) {
+      cartMsg.textContent = tr(`WhatsApp-এ অর্ডার খোলা যায়নি: ${error.message}`, `Could not open the WhatsApp order: ${error.message}`);
+      cartMsg.style.display = 'block';
+    }
+    return;
+  }
   let savedOrder;
   const submitButton = cartCheckout.querySelector('button[type="submit"]');
   submitButton.disabled = true;
@@ -1428,6 +1498,7 @@ window.addEventListener('barakah:data-updated', () => {
   }
 });
 window.setInterval(() => {
+  if (window.BarakahStore.isStaticMode()) return;
   window.BarakahStore.refreshPublic().catch(error => {
     showShopToast(tr(`তথ্য আপডেট করা যায়নি: ${error.message}`, `Could not refresh data: ${error.message}`));
   });
@@ -1479,6 +1550,18 @@ form.addEventListener('submit', async e => {
       ? (activeLang === 'en' ? selectedProduct.en : selectedProduct.bn)
       : (form.product.value === 'service' ? tr('লাইভস্টক সেবা', 'Livestock service') : tr('অন্যান্য', 'Other'));
     const message = form.message.value.trim();
+    if (window.BarakahStore.isStaticMode()) {
+      const whatsappInquiry = [
+        tr('বারাকাহ এগ্রোতে নতুন বার্তা', 'New message for Barakah Agro'),
+        '',
+        `${tr('নাম', 'Name')}: ${name}`,
+        `${tr('ফোন', 'Phone')}: ${phone}`,
+        `${tr('পণ্য/বিষয়', 'Product/topic')}: ${product}`,
+        ...(message ? [`${tr('বার্তা', 'Message')}: ${message}`] : [])
+      ].join('\n');
+      openWhatsAppMessage(whatsappInquiry);
+      return;
+    }
     await window.BarakahStore.addOrder({
       customer:name,
       phone,
