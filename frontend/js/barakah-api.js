@@ -54,11 +54,27 @@
   }
 
   async function refreshPublic(){
-    const data = await request('/api/public/bootstrap');
+    let data;
+    try {
+      data = await request('/api/public/bootstrap');
+    } catch (error) {
+      if (error.status !== 404) throw error;
+      const response = await fetch(new URL('backend/seed.json', document.baseURI));
+      if (!response.ok) {
+        throw new Error(`Could not load static storefront data (${response.status}).`);
+      }
+      const seed = await response.json();
+      data = {
+        products:seed.products,
+        siteContent:seed.siteContent,
+        coupons:[],
+        paymentLinks:{ bkash:'', nagad:'', rocket:'' }
+      };
+    }
     publicState.products = data.products;
     publicState.siteContent = data.siteContent;
-    publicState.coupons = data.coupons;
-    publicState.paymentLinks = data.paymentLinks;
+    publicState.coupons = data.coupons || [];
+    publicState.paymentLinks = data.paymentLinks || { bkash:'', nagad:'', rocket:'' };
     window.dispatchEvent(new CustomEvent('barakah:data-updated'));
     return data;
   }
