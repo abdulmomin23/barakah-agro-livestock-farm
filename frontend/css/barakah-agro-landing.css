@@ -471,16 +471,19 @@ a.footer-contact-row:hover{color:var(--gold)}
 .footer-contact-row svg{width:19px;height:19px;flex:none;margin-top:.15rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .footer-contact-row .footer-whatsapp-icon{fill:currentColor;stroke:none}
 .footer-social-links{display:flex;flex-wrap:wrap;gap:.7rem}
-.footer-social-link{display:flex;min-width:62px;flex-direction:column;align-items:center;gap:.35rem;color:#E4EBDD;text-decoration:none;font-size:.7rem}
-.footer-social-icon{display:grid;width:44px;height:44px;place-items:center;transition:transform .2s,filter .2s}
-.footer-social-link:hover .footer-social-icon{transform:translateY(-3px);filter:brightness(1.08)}
-.footer-social-icon svg{display:block;width:36px;height:36px;fill:currentColor}
-.footer-social-facebook .footer-social-icon{color:#1877F2}
-.footer-social-instagram .footer-social-icon{color:#D62976}
-.footer-social-instagram svg{fill:none;stroke:url(#instagramGradient);stroke-width:1.8}
-.footer-social-instagram .instagram-dot{fill:url(#instagramGradient);stroke:none}
-.footer-social-youtube .footer-social-icon{color:#FF0033}
-.footer-social-youtube .youtube-play{fill:#fff}
+.footer-social-link{display:flex;min-width:62px;flex-direction:column;align-items:center;gap:.35rem;color:#E4EBDD;text-decoration:none;font-size:.7rem;transition:color .2s}
+.footer-social-icon{position:relative;isolation:isolate;display:grid;width:46px;height:46px;place-items:center;border:1px solid rgba(217,166,46,.48);border-radius:15px;background:linear-gradient(145deg,#22543C,#173F2C);color:#F3EDDC;box-shadow:0 5px 14px rgba(9,24,16,.2);transition:transform .22s ease,color .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease}
+.footer-social-icon::before{content:"";position:absolute;inset:-4px;z-index:-1;border:1px solid rgba(217,166,46,.65);border-radius:19px;opacity:0;transform:scale(.88)}
+.footer-social-link:hover,.footer-social-link:focus-visible{color:var(--gold)}
+.footer-social-link:hover .footer-social-icon,.footer-social-link:focus-visible .footer-social-icon{transform:translateY(-4px) scale(1.06);border-color:#F0CA6C;background:linear-gradient(145deg,#E8B94A,#D9A62E);color:var(--green-deep);box-shadow:0 9px 22px rgba(217,166,46,.3)}
+.footer-social-link:hover .footer-social-icon::before,.footer-social-link:focus-visible .footer-social-icon::before{animation:socialIconPulse 1.35s ease-out infinite}
+@keyframes socialIconPulse{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.2)}}
+.footer-social-icon svg{display:block;width:26px;height:26px;fill:currentColor}
+.footer-social-instagram svg{fill:none;stroke:currentColor;stroke-width:1.8}
+.footer-social-instagram .instagram-dot{fill:currentColor;stroke:none}
+.footer-social-youtube .youtube-play{fill:var(--green-deep)}
+.footer-social-link:hover .youtube-play,.footer-social-link:focus-visible .youtube-play{fill:#F3EDDC}
+@media(prefers-reduced-motion:reduce){.footer-social-link,.footer-social-icon{transition:none}.footer-social-link:hover .footer-social-icon::before,.footer-social-link:focus-visible .footer-social-icon::before{animation:none}}
 .footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding-top:.85rem;border-top:1px solid rgba(245,239,218,.16);color:#A8BBA0;font-size:.74rem}
 
 /* ---------- WhatsApp float ---------- */
